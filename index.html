@@ -415,7 +415,8 @@
       siswa: [],
       cpList: [],
       nilaiMap: {},
-      raporRows: []
+      raporRows: [],
+      cpTitleCol: localStorage.getItem('cp_title_col') || 'judul_cp'
     };
 
     function openApiModal() {
@@ -529,6 +530,10 @@
       await loadNilaiMatrix();
     }
 
+    function getCpTitle(c) {
+      return c.judul_cp ?? c.nama_cp ?? c.deskripsi_cp ?? c.deskripsi ?? c.materi ?? '';
+    }
+
     async function loadNilaiMatrix() {
       const penugasanId = document.getElementById('selMapel').value;
       const aspek = document.getElementById('selAspek').value;
@@ -536,7 +541,7 @@
       if (!penugasanId) return;
 
       const cpList = await sbFetch(
-        `daftar_penilaian?penugasan_id=eq.${penugasanId}&aspek=eq.${aspek}&order=id.asc`
+        `daftar_penilaian?penugasan_mapel_id=eq.${penugasanId}&aspek=eq.${aspek}&order=id.asc`
       );
       state.cpList = cpList || [];
 
@@ -560,7 +565,7 @@
       thead.innerHTML = `<tr>
         <th>NIS</th>
         <th>Nama Siswa</th>
-        ${state.cpList.map(c => `<th>${c.kode_cp || 'CP'}<br><small style="font-weight:400;color:#94a3b8;">${c.judul_cp || ''}</small></th>`).join('')}
+        ${state.cpList.map(c => `<th>${c.kode_cp || 'CP'}<br><small style="font-weight:400;color:#94a3b8;">${getCpTitle(c)}</small></th>`).join('')}
         <th>Rata-rata</th>
       </tr>`;
 
@@ -593,25 +598,44 @@
     }
 
     async function tambahCP() {
-      const penugasanId = document.getElementById('selMapel').value;
+      const penugasanId = Number(document.getElementById('selMapel').value);
       const aspek = document.getElementById('selAspek').value;
       const kode = document.getElementById('cpKode').value.trim();
       const judul = document.getElementById('cpJudul').value.trim();
       if (!kode || !judul) return setMsg('msgNilai', 'Isi Kode CP dan Judul CP dulu.', true);
 
-      try {
-        await sbFetch('daftar_penilaian', {
-          method: 'POST',
-          headers: { Prefer: 'return=representation' },
-          body: JSON.stringify({ penugasan_id: Number(penugasanId), aspek, kode_cp: kode, judul_cp: judul })
-        });
-        document.getElementById('cpKode').value = '';
-        document.getElementById('cpJudul').value = '';
-        setMsg('msgNilai', 'CP berhasil ditambahkan.');
-        await loadNilaiMatrix();
-      } catch (e) {
-        setMsg('msgNilai', `Gagal tambah CP: ${e.message}`, true);
+      const candidates = [state.cpTitleCol, 'nama_cp', 'deskripsi_cp', 'deskripsi', 'materi', 'judul_cp'];
+      const tried = new Set();
+
+      for (const col of candidates) {
+        if (tried.has(col)) continue;
+        tried.add(col);
+        try {
+          await sbFetch('daftar_penilaian', {
+            method: 'POST',
+            headers: { Prefer: 'return=representation' },
+            body: JSON.stringify({
+              penugasan_mapel_id: penugasanId,
+              aspek,
+              jenis: 'CP',
+              kode_cp: kode,
+              [col]: judul
+            })
+          });
+          state.cpTitleCol = col;
+          localStorage.setItem('cp_title_col', col);
+          document.getElementById('cpKode').value = '';
+          document.getElementById('cpJudul').value = '';
+          setMsg('msgNilai', `CP berhasil ditambahkan (kolom: ${col}).`);
+          await loadNilaiMatrix();
+          return;
+        } catch (e) {
+          if (!String(e.message).includes('PGRST204')) {
+            return setMsg('msgNilai', `Gagal tambah CP: ${e.message}`, true);
+          }
+        }
       }
+      setMsg('msgNilai', 'Gagal tambah CP: tidak ada kolom judul CP yang cocok di daftar_penilaian.', true);
     }
 
     async function simpanSemuaNilai() {
