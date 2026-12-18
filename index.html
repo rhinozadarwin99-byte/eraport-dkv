@@ -46,7 +46,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
     }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
@@ -96,46 +96,55 @@
       width: 100%; max-width: 520px; padding: 18px;
     }
 
-    /* Lembar Rapor Cetak A4 */
+    /* Lembar Rapor Cetak A4 (Mirip Format Excel) */
     .rapor-sheet {
       background: #ffffff;
       color: #111827;
-      padding: 26px 30px;
+      padding: 22px 26px;
       border-radius: 8px;
       font-family: "Times New Roman", Times, serif;
     }
     .rapor-kop {
       text-align: center;
       border-bottom: 3px double #111827;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
+      padding-bottom: 7px;
+      margin-bottom: 10px;
     }
-    .rapor-kop h2 { margin: 0; font-size: 18px; text-transform: uppercase; }
-    .rapor-kop p { margin: 2px 0; font-size: 13px; }
-    .rapor-meta { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 13px; }
+    .rapor-kop h2 { margin: 0; font-size: 17px; text-transform: uppercase; }
+    .rapor-kop p { margin: 2px 0; font-size: 12.5px; }
+    .rapor-meta { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 12.5px; }
     .rapor-meta td { border: none; padding: 2px 6px; white-space: normal; }
-    .rapor-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+    .rapor-table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 10px; }
     .rapor-table th, .rapor-table td {
       border: 1px solid #111827;
-      padding: 5px 7px;
+      padding: 4px 6px;
       color: #111827;
       background: #fff;
       white-space: normal;
+      vertical-align: top;
     }
-    .rapor-table th { background: #f3f4f6; text-align: center; }
+    .rapor-table th { background: #f3f4f6; text-align: center; vertical-align: middle; }
+    .rapor-keputusan {
+      border: 1px solid #111827;
+      padding: 7px 10px;
+      font-size: 12px;
+      margin-bottom: 14px;
+      background: #fafafa;
+    }
     .rapor-ttd {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-top: 22px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-top: 18px;
       font-size: 12.5px;
       text-align: center;
       break-inside: avoid;
     }
-    .rapor-ttd .space { height: 60px; }
+    .rapor-ttd.three-cols { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .rapor-ttd .space { height: 58px; }
 
     @media print {
-      @page { size: A4 portrait; margin: 12mm; }
+      @page { size: A4 portrait; margin: 10mm 11mm; }
       header, .config-card, .tabs, .toolbar, .no-print, #tabNilai, #tabPendukung, #tabLeger, .modal-backdrop {
         display: none !important;
       }
@@ -271,16 +280,30 @@
     <div class="card hidden" id="tabRapor">
       <div class="grid no-print" style="margin-bottom:14px;">
         <div>
-          <label>Pilih Siswa (12-DKV)</label>
+          <label>Pilih Siswa</label>
           <select id="raporSiswa" onchange="renderRaporSiswa()"></select>
         </div>
         <div>
-          <label>Nama Kepala Sekolah</label>
-          <input id="raporKepsek" value="Kepala SMK Endang Darma Ayu" oninput="renderRaporSiswa()" />
+          <label>Keputusan Akhir / Jenjang</label>
+          <select id="raporKeputusanMode" onchange="renderRaporSiswa()">
+            <option value="AUTO">Ikut Data Wali Kelas / Otomatis</option>
+            <option value="LULUS">Lulus (Kelas XII)</option>
+            <option value="TIDAK_LULUS">Tidak Lulus (Kelas XII)</option>
+            <option value="NAIK">Naik Kelas</option>
+            <option value="TIDAK_NAIK">Tinggal / Tidak Naik Kelas</option>
+          </select>
+        </div>
+        <div>
+          <label>Kota &amp; Tanggal Cetak</label>
+          <input id="raporTanggal" value="Indramayu, 19 Desember 2026" oninput="renderRaporSiswa()" />
         </div>
         <div>
           <label>Nama Wali Kelas</label>
           <input id="raporWalas" value="Wali Kelas 12-DKV" oninput="renderRaporSiswa()" />
+        </div>
+        <div id="wrapKepsekInput">
+          <label>Nama Kepala Sekolah (Genap)</label>
+          <input id="raporKepsek" value="Kepala SMK Endang Darma Ayu" oninput="renderRaporSiswa()" />
         </div>
         <div style="display:flex;align-items:flex-end;gap:8px;">
           <button onclick="window.print()">Cetak Rapor Ini</button>
@@ -312,13 +335,14 @@
         <table class="rapor-table">
           <thead>
             <tr>
-              <th style="width:42px;">No</th>
-              <th>Mata Pelajaran</th>
-              <th style="width:68px;">KKM</th>
-              <th style="width:76px;">Nilai P</th>
-              <th style="width:68px;">Pred P</th>
-              <th style="width:76px;">Nilai K</th>
-              <th style="width:68px;">Pred K</th>
+              <th style="width:36px;">No</th>
+              <th style="width:22%;">Mata Pelajaran</th>
+              <th style="width:56px;">KKM</th>
+              <th style="width:58px;">Nilai P</th>
+              <th style="width:48px;">Pred P</th>
+              <th style="width:58px;">Nilai K</th>
+              <th style="width:48px;">Pred K</th>
+              <th>Capaian Kompetensi / Redaksi CP</th>
             </tr>
           </thead>
           <tbody id="rMapelBody"></tbody>
@@ -332,9 +356,9 @@
               <th>Sikap Sosial</th>
             </tr>
             <tr>
-              <th style="width:60px;">Sakit</th>
-              <th style="width:60px;">Izin</th>
-              <th style="width:60px;">Alpha</th>
+              <th style="width:54px;">Sakit</th>
+              <th style="width:54px;">Izin</th>
+              <th style="width:54px;">Alpha</th>
               <th>Predikat &amp; Deskripsi</th>
               <th>Predikat &amp; Deskripsi</th>
             </tr>
@@ -350,22 +374,13 @@
           </tbody>
         </table>
 
-        <table class="rapor-table">
-          <thead>
-            <tr><th>Catatan Wali Kelas &amp; Keputusan</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-                <div id="rCatatan">-</div>
-                <div style="margin-top:6px;"><strong>Keputusan:</strong> <span id="rKeputusan">-</span></div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="rapor-keputusan">
+          <div><strong>Catatan Wali Kelas:</strong> <span id="rCatatan">-</span></div>
+          <div style="margin-top:4px;"><strong>Keterangan / Keputusan:</strong> <span id="rKeputusan">-</span></div>
+        </div>
 
-        <div class="rapor-ttd">
-          <div>
+        <div id="rTtdGrid" class="rapor-ttd">
+          <div id="rTtdKepsek" class="hidden">
             <div>Mengetahui,<br>Kepala Sekolah</div>
             <div class="space"></div>
             <div><u id="rKepsekNama">Kepala SMK Endang Darma Ayu</u></div>
@@ -376,7 +391,8 @@
             <div>______________________</div>
           </div>
           <div>
-            <div>Indramayu, ........................ 2027<br>Wali Kelas 12-DKV</div>
+            <div id="rTanggalLabel">Indramayu, 19 Desember 2026</div>
+            <div>Wali Kelas</div>
             <div class="space"></div>
             <div><u id="rWalasNama">Wali Kelas 12-DKV</u></div>
           </div>
@@ -764,6 +780,37 @@
       return Number.isNaN(n) ? '-' : n.toFixed(2);
     }
 
+    function buildRedaksiCp(r) {
+      const direct = r.deskripsi_cp || r.redaksi_cp || r.deskripsi_pengetahuan || r.deskripsi || '';
+      if (direct) return direct;
+      const kkm = Number(r.kkm ?? 80);
+      const np = Number(r.nilai_pengetahuan);
+      const nk = Number(r.nilai_keterampilan);
+      const parts = [];
+      if (!Number.isNaN(np)) {
+        parts.push(np >= kkm
+          ? `Pengetahuan tuntas (${np.toFixed(2)}) dengan predikat ${r.predikat_pengetahuan || '-'}`
+          : `Pengetahuan perlu bimbingan/remedial (${np.toFixed(2)} < KKM ${kkm})`);
+      }
+      if (!Number.isNaN(nk)) {
+        parts.push(nk >= kkm
+          ? `keterampilan tuntas (${nk.toFixed(2)})`
+          : `keterampilan perlu penguatan (${nk.toFixed(2)} < KKM ${kkm})`);
+      }
+      return parts.length ? parts.join('; ') + '.' : '-';
+    }
+
+    function resolveKeputusan(first, kelasKode, isGenap) {
+      const mode = document.getElementById('raporKeputusanMode').value;
+      if (mode === 'LULUS') return 'LULUS dari satuan pendidikan (Kelas XII).';
+      if (mode === 'TIDAK_LULUS') return 'TIDAK LULUS / ditunda kelulusannya (Kelas XII).';
+      if (mode === 'NAIK') return 'NAIK ke jenjang/kelas berikutnya.';
+      if (mode === 'TIDAK_NAIK') return 'TIDAK NAIK / mengulang di kelas yang sama.';
+      if (first.keputusan_wali_kelas) return first.keputusan_wali_kelas;
+      if (!isGenap) return 'Evaluasi tengah tahun berjalan (Keputusan akhir ditetapkan pada Semester Genap).';
+      return kelasKode.startsWith('12') ? 'Menunggu penetapan kelulusan (Kelas XII).' : 'Menunggu penetapan kenaikan kelas.';
+    }
+
     async function loadRaporData() {
       const periodeId = document.getElementById('selPeriode').value;
       if (!periodeId || !state.key) return;
@@ -784,14 +831,16 @@
       const first = rows[0] || {};
 
       const pObj = state.periode.find(p => String(p.id) === String(document.getElementById('selPeriode').value));
+      const isGenap = Number(pObj?.semester) === 2;
       if (pObj) {
         document.getElementById('raporPeriodeLabel').textContent =
-          `Tahun Pelajaran ${pObj.tahun_pelajaran} — Semester ${pObj.semester === 2 ? 'Genap' : 'Ganjil'}`;
+          `Tahun Pelajaran ${pObj.tahun_pelajaran} — Semester ${isGenap ? 'Genap' : 'Ganjil'}`;
       }
 
+      const kelasKode = first.kode_kelas || document.getElementById('selKelas').selectedOptions[0]?.textContent || '12-DKV';
       document.getElementById('rNama').textContent = first.nama_lengkap || '-';
       document.getElementById('rNis').textContent = nis || '-';
-      document.getElementById('rKelas').textContent = first.kode_kelas || '12-DKV';
+      document.getElementById('rKelas').textContent = kelasKode;
       document.getElementById('rKkm').textContent = fmtNilai(first.kkm ?? 80);
 
       document.getElementById('rMapelBody').innerHTML = rows.length ? rows.map((r, i) => `<tr>
@@ -802,7 +851,8 @@
         <td style="text-align:center;">${r.predikat_pengetahuan || '-'}</td>
         <td style="text-align:center;">${fmtNilai(r.nilai_keterampilan)}</td>
         <td style="text-align:center;">${r.predikat_keterampilan || '-'}</td>
-      </tr>`).join('') : `<tr><td colspan="7" style="text-align:center;">Belum ada data leger untuk siswa ini.</td></tr>`;
+        <td>${buildRedaksiCp(r)}</td>
+      </tr>`).join('') : `<tr><td colspan="8" style="text-align:center;">Belum ada data leger untuk siswa ini.</td></tr>`;
 
       document.getElementById('rSakit').textContent = first.sakit ?? 0;
       document.getElementById('rIzin').textContent = first.izin ?? 0;
@@ -816,7 +866,17 @@
       document.getElementById('rSikapSo').innerHTML = `<strong>${soPred}</strong>${soDesc ? `<br><small>${soDesc}</small>` : ''}`;
 
       document.getElementById('rCatatan').textContent = first.catatan_wali_kelas || '-';
-      document.getElementById('rKeputusan').textContent = first.keputusan_wali_kelas || '-';
+      document.getElementById('rKeputusan').textContent = resolveKeputusan(first, kelasKode, isGenap);
+
+      // Tanda tangan: Ganjil (2 kolom: Ortu & Walas), Genap (3 kolom: Kepsek, Ortu, Walas)
+      const kepsekEl = document.getElementById('rTtdKepsek');
+      const kepsekInputWrap = document.getElementById('wrapKepsekInput');
+      const ttdGrid = document.getElementById('rTtdGrid');
+      kepsekEl.classList.toggle('hidden', !isGenap);
+      kepsekInputWrap.classList.toggle('hidden', !isGenap);
+      ttdGrid.classList.toggle('three-cols', isGenap);
+
+      document.getElementById('rTanggalLabel').textContent = document.getElementById('raporTanggal').value || '-';
       document.getElementById('rKepsekNama').textContent = document.getElementById('raporKepsek').value || '-';
       document.getElementById('rWalasNama').textContent = document.getElementById('raporWalas').value || '-';
     }
