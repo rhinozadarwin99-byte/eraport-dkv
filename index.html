@@ -25,71 +25,129 @@
     }
     header {
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
       justify-content: space-between;
-      padding: 16px 24px;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 22px;
       background: var(--panel-2);
       border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
     }
     header h1 { margin: 0; font-size: 18px; }
-    header small { color: var(--muted); display: block; }
-    .container { max-width: 1280px; margin: 20px auto; padding: 0 16px; }
+    header .sub { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .container { max-width: 1280px; margin: 18px auto; padding: 0 16px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
     }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea, button {
-      width: 100%;
-      padding: 9px 10px;
+      font: inherit;
       border-radius: 7px;
       border: 1px solid var(--border);
+      padding: 8px 10px;
       background: var(--panel-2);
       color: var(--text);
-      font-size: 14px;
     }
+    input, select, textarea { width: 100%; }
     button {
       cursor: pointer;
       background: var(--accent);
-      border: none;
+      border-color: var(--accent);
+      color: #06281e;
       font-weight: 600;
-      width: auto;
-      padding: 9px 16px;
     }
     button:hover { background: var(--accent-hover); }
-    button.secondary { background: #334155; }
-    button.secondary:hover { background: #475569; }
+    button.secondary { background: var(--panel); color: var(--text); border-color: var(--border); }
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .tabs button { background: var(--panel); border: 1px solid var(--border); }
-    .tabs button.active { background: var(--accent); border-color: var(--accent); }
-    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
-    .table-wrap { overflow-x: auto; }
+    .tabs button.active { background: var(--accent); color: #06281e; border-color: var(--accent); }
+    .tabs button:not(.active) { background: var(--panel); color: var(--text); }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td {
       border-bottom: 1px solid var(--border);
-      padding: 8px 10px;
+      border-right: 1px solid var(--border);
+      padding: 7px 8px;
       text-align: left;
       white-space: nowrap;
     }
-    th { background: var(--panel-2); position: sticky; top: 0; }
-    td input, td select { padding: 5px 7px; font-size: 13px; min-width: 72px; }
-    .status { font-size: 13px; color: var(--accent); min-height: 20px; margin-top: 8px; }
-    .status.err { color: var(--danger); }
-    .hidden { display: none; }
+    th { background: var(--panel-2); color: var(--text); }
+    td input[type="number"] { width: 78px; padding: 5px 6px; text-align: center; }
+    .msg { font-size: 13px; margin: 8px 0; }
+    .msg.ok { color: #34d399; }
+    .msg.err { color: #f87171; }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      width: 100%; max-width: 520px; padding: 18px;
+    }
+
+    /* Lembar Rapor Cetak A4 */
+    .rapor-sheet {
+      background: #ffffff;
+      color: #111827;
+      padding: 26px 30px;
+      border-radius: 8px;
+      font-family: "Times New Roman", Times, serif;
+    }
+    .rapor-kop {
+      text-align: center;
+      border-bottom: 3px double #111827;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .rapor-kop h2 { margin: 0; font-size: 18px; text-transform: uppercase; }
+    .rapor-kop p { margin: 2px 0; font-size: 13px; }
+    .rapor-meta { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 13px; }
+    .rapor-meta td { border: none; padding: 2px 6px; white-space: normal; }
+    .rapor-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+    .rapor-table th, .rapor-table td {
+      border: 1px solid #111827;
+      padding: 5px 7px;
+      color: #111827;
+      background: #fff;
+      white-space: normal;
+    }
+    .rapor-table th { background: #f3f4f6; text-align: center; }
+    .rapor-ttd {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 22px;
+      font-size: 12.5px;
+      text-align: center;
+      break-inside: avoid;
+    }
+    .rapor-ttd .space { height: 60px; }
+
     @media print {
-      header, .config-card, .tabs, .toolbar, .no-print { display: none !important; }
-      body, .card { background: #fff; color: #000; border: none; }
-      th, td { border: 1px solid #444; color: #000; }
+      @page { size: A4 portrait; margin: 12mm; }
+      header, .config-card, .tabs, .toolbar, .no-print, #tabNilai, #tabPendukung, #tabLeger, .modal-backdrop {
+        display: none !important;
+      }
+      body, .container, .card {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        max-width: none !important;
+      }
+      #tabRapor { display: block !important; }
+      .rapor-sheet { padding: 0; border-radius: 0; }
     }
   </style>
 </head>
@@ -97,42 +155,16 @@
   <header>
     <div>
       <h1>E-Rapot ERAPORTUNO</h1>
-      <small>SMK Endang Darma Ayu — Kelas 12-DKV (Live Supabase Data API)</small>
+      <div class="sub">SMK Endang Darma Ayu — Kelas 12-DKV (Live Supabase Data API)</div>
     </div>
-    <div class="no-print" style="display:flex;gap:8px;">
-      <button class="secondary" onclick="toggleConfig()">Pengaturan API</button>
-      <button class="secondary" onclick="window.print()">Cetak / PDF</button>
+    <div class="header-actions">
+      <button class="secondary" onclick="openApiModal()">Pengaturan API</button>
+      <button onclick="openPrintRapor()">Cetak / PDF</button>
     </div>
   </header>
 
   <div class="container">
-    <!-- Konfigurasi Supabase -->
-    <div class="card config-card" id="configCard">
-      <div class="grid">
-        <div>
-          <label>Supabase URL</label>
-          <input id="sbUrl" value="https://mmobvaxuqfgkqvxqcesm.supabase.co" />
-        </div>
-        <div>
-          <label>Anon / Publishable Key</label>
-          <input id="sbKey" type="password" placeholder="sb_publishable_PI6JQDxlJfWODOpHc91KXg_vngp4_7E" />
-        </div>
-        <div style="display:flex;align-items:flex-end;gap:8px;">
-          <button onclick="saveConfigAndLoad()">Simpan & Muat Data</button>
-        </div>
-      </div>
-      <div id="cfgStatus" class="status"></div>
-    </div>
-
-    <!-- Navigasi Tab -->
-    <div class="tabs">
-      <button id="tabBtnNilai" class="active" onclick="switchTab('nilai')">1. Input CP & Nilai</button>
-      <button id="tabBtnPendukung" onclick="switchTab('pendukung')">2. Absensi, Sikap & Catatan</button>
-      <button id="tabBtnLeger" onclick="switchTab('leger')">3. Leger & Rapor Live</button>
-    </div>
-
-    <!-- TAB 1: INPUT CP & NILAI -->
-    <div class="card" id="tabNilai">
+    <div class="card config-card">
       <div class="grid">
         <div>
           <label>Periode</label>
@@ -144,159 +176,312 @@
         </div>
         <div>
           <label>Mapel (Penugasan)</label>
-          <select id="selPenugasan" onchange="loadPenilaianDanNilai()"></select>
+          <select id="selMapel" onchange="loadNilaiMatrix()"></select>
         </div>
         <div>
           <label>Aspek</label>
-          <select id="selAspek" onchange="loadPenilaianDanNilai()">
+          <select id="selAspek" onchange="loadNilaiMatrix()">
             <option value="PENGETAHUAN">PENGETAHUAN</option>
             <option value="KETERAMPILAN">KETERAMPILAN</option>
           </select>
         </div>
       </div>
+    </div>
 
+    <div class="tabs">
+      <button id="tabBtnNilai" class="active" onclick="switchTab('nilai')">1. Input CP &amp; Nilai</button>
+      <button id="tabBtnPendukung" onclick="switchTab('pendukung')">2. Absensi, Sikap &amp; Catatan</button>
+      <button id="tabBtnLeger" onclick="switchTab('leger')">3. Leger &amp; Rapor Live</button>
+      <button id="tabBtnRapor" onclick="switchTab('rapor')">4. Print View Rapor</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <div class="card" id="tabNilai">
       <div class="toolbar">
-        <input id="cpKode" placeholder="Kode CP (mis. CP-4)" style="max-width:140px;" />
-        <input id="cpJudul" placeholder="Judul CP / Materi" style="max-width:260px;" />
+        <input id="cpKode" placeholder="Kode CP (mis. CP-4)" style="max-width:190px;" />
+        <input id="cpJudul" placeholder="Judul CP / Materi" style="max-width:340px;" />
         <button onclick="tambahCP()">+ Tambah CP</button>
         <button onclick="simpanSemuaNilai()">Simpan Semua Nilai</button>
       </div>
-      <div id="nilaiStatus" class="status"></div>
-
-      <div class="table-wrap" style="margin-top:12px;">
-        <table id="tblNilai">
-          <thead></thead>
-          <tbody></tbody>
+      <div id="msgNilai" class="msg"></div>
+      <div class="table-wrap">
+        <table>
+          <thead id="theadNilai"></thead>
+          <tbody id="tbodyNilai"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- TAB 2: PENDUKUNG -->
+    <!-- TAB 2 -->
     <div class="card hidden" id="tabPendukung">
-      <div class="toolbar" style="margin-top:0;margin-bottom:12px;">
-        <button onclick="simpanPendukung()">Simpan Absensi, Sikap & Catatan</button>
+      <div class="toolbar">
+        <button onclick="simpanPendukung()">Simpan Absensi, Sikap &amp; Catatan</button>
       </div>
-      <div id="pendukungStatus" class="status"></div>
+      <div id="msgPendukung" class="msg"></div>
       <div class="table-wrap">
-        <table id="tblPendukung">
+        <table>
           <thead>
             <tr>
               <th>NIS</th>
               <th>Nama Siswa</th>
-              <th>S</th>
-              <th>I</th>
-              <th>A</th>
-              <th>Spiritual</th>
-              <th>Sosial</th>
+              <th>Sakit</th>
+              <th>Izin</th>
+              <th>Alpha</th>
+              <th>Sikap Spiritual</th>
+              <th>Ket. Spiritual</th>
+              <th>Sikap Sosial</th>
+              <th>Ket. Sosial</th>
               <th>Catatan Wali Kelas</th>
+              <th>Keputusan</th>
             </tr>
           </thead>
-          <tbody></tbody>
+          <tbody id="tbodyPendukung"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- TAB 3: LEGER & RAPOR -->
+    <!-- TAB 3 -->
     <div class="card hidden" id="tabLeger">
-      <div class="grid" style="margin-bottom:12px;">
-        <div>
-          <label>Filter Mapel</label>
-          <select id="legerMapel" onchange="loadLeger()">
-            <option value="">Semua Mapel</option>
-          </select>
-        </div>
-        <div>
-          <label>Filter Siswa</label>
-          <select id="legerSiswa" onchange="loadLeger()">
-            <option value="">Semua Siswa</option>
-          </select>
-        </div>
+      <div class="toolbar">
+        <button class="secondary" onclick="loadLeger()">Refresh Leger</button>
       </div>
+      <div id="msgLeger" class="msg"></div>
       <div class="table-wrap">
-        <table id="tblLeger">
+        <table>
           <thead>
             <tr>
               <th>NIS</th>
-              <th>Nama</th>
+              <th>Nama Siswa</th>
               <th>Mapel</th>
               <th>KKM</th>
-              <th>CP (P)</th>
               <th>Nilai P</th>
               <th>Pred P</th>
               <th>Nilai K</th>
               <th>Pred K</th>
               <th>S/I/A</th>
+              <th>Catatan</th>
             </tr>
           </thead>
-          <tbody></tbody>
+          <tbody id="tbodyLeger"></tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: PRINT VIEW RAPOR -->
+    <div class="card hidden" id="tabRapor">
+      <div class="grid no-print" style="margin-bottom:14px;">
+        <div>
+          <label>Pilih Siswa (12-DKV)</label>
+          <select id="raporSiswa" onchange="renderRaporSiswa()"></select>
+        </div>
+        <div>
+          <label>Nama Kepala Sekolah</label>
+          <input id="raporKepsek" value="Kepala SMK Endang Darma Ayu" oninput="renderRaporSiswa()" />
+        </div>
+        <div>
+          <label>Nama Wali Kelas</label>
+          <input id="raporWalas" value="Wali Kelas 12-DKV" oninput="renderRaporSiswa()" />
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:8px;">
+          <button onclick="window.print()">Cetak Rapor Ini</button>
+        </div>
+      </div>
+
+      <div id="raporSheet" class="rapor-sheet">
+        <div class="rapor-kop">
+          <h2>SMK Endang Darma Ayu</h2>
+          <p>Laporan Hasil Belajar Peserta Didik (E-Rapot ERAPORTUNO)</p>
+          <p id="raporPeriodeLabel">Tahun Pelajaran 2026/2027 — Semester Genap</p>
+        </div>
+
+        <table class="rapor-meta">
+          <tr>
+            <td style="width:18%;">Nama Peserta Didik</td>
+            <td style="width:42%;">: <strong id="rNama">-</strong></td>
+            <td style="width:16%;">Kelas</td>
+            <td style="width:24%;">: <span id="rKelas">12-DKV</span></td>
+          </tr>
+          <tr>
+            <td>NIS</td>
+            <td>: <span id="rNis">-</span></td>
+            <td>KKM Tunggal</td>
+            <td>: <span id="rKkm">80.00</span></td>
+          </tr>
+        </table>
+
+        <table class="rapor-table">
+          <thead>
+            <tr>
+              <th style="width:42px;">No</th>
+              <th>Mata Pelajaran</th>
+              <th style="width:68px;">KKM</th>
+              <th style="width:76px;">Nilai P</th>
+              <th style="width:68px;">Pred P</th>
+              <th style="width:76px;">Nilai K</th>
+              <th style="width:68px;">Pred K</th>
+            </tr>
+          </thead>
+          <tbody id="rMapelBody"></tbody>
+        </table>
+
+        <table class="rapor-table">
+          <thead>
+            <tr>
+              <th colspan="3">Ketidakhadiran</th>
+              <th>Sikap Spiritual</th>
+              <th>Sikap Sosial</th>
+            </tr>
+            <tr>
+              <th style="width:60px;">Sakit</th>
+              <th style="width:60px;">Izin</th>
+              <th style="width:60px;">Alpha</th>
+              <th>Predikat &amp; Deskripsi</th>
+              <th>Predikat &amp; Deskripsi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:center;" id="rSakit">0</td>
+              <td style="text-align:center;" id="rIzin">0</td>
+              <td style="text-align:center;" id="rAlpha">0</td>
+              <td id="rSikapSp">-</td>
+              <td id="rSikapSo">-</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="rapor-table">
+          <thead>
+            <tr><th>Catatan Wali Kelas &amp; Keputusan</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div id="rCatatan">-</div>
+                <div style="margin-top:6px;"><strong>Keputusan:</strong> <span id="rKeputusan">-</span></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="rapor-ttd">
+          <div>
+            <div>Mengetahui,<br>Kepala Sekolah</div>
+            <div class="space"></div>
+            <div><u id="rKepsekNama">Kepala SMK Endang Darma Ayu</u></div>
+          </div>
+          <div>
+            <div>Orang Tua / Wali</div>
+            <div class="space"></div>
+            <div>______________________</div>
+          </div>
+          <div>
+            <div>Indramayu, ........................ 2027<br>Wali Kelas 12-DKV</div>
+            <div class="space"></div>
+            <div><u id="rWalasNama">Wali Kelas 12-DKV</u></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL API -->
+  <div class="modal-backdrop hidden" id="apiModal">
+    <div class="modal">
+      <h3 style="margin-top:0;">Pengaturan Supabase API</h3>
+      <div style="margin-bottom:10px;">
+        <label>Supabase URL</label>
+        <input id="inpUrl" placeholder="https://mmobvaxuqfgkqvxqcesm.supabase.co" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label>Anon / Publishable Key</label>
+        <input id="inpKey" placeholder="sb_publishable_..." />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="secondary" onclick="closeApiModal()">Tutup</button>
+        <button onclick="saveApiAndLoad()">Simpan &amp; Muat Data</button>
       </div>
     </div>
   </div>
 
   <script>
+    const DEFAULT_URL = 'https://mmobvaxuqfgkqvxqcesm.supabase.co';
     const state = {
-      url: localStorage.getItem('erapot_sb_url') || 'https://mmobvaxuqfgkqvxqcesm.supabase.co',
-      key: localStorage.getItem('erapot_sb_key') || '',
+      url: localStorage.getItem('sb_url') || DEFAULT_URL,
+      key: localStorage.getItem('sb_key') || '',
       periode: [],
       kelas: [],
       penugasan: [],
       siswa: [],
       cpList: [],
       nilaiMap: {},
-      pendukungRows: []
+      raporRows: []
     };
 
-    document.getElementById('sbUrl').value = state.url;
-    document.getElementById('sbKey').value = state.key;
-
-    function toggleConfig() {
-      document.getElementById('configCard').classList.toggle('hidden');
+    function openApiModal() {
+      document.getElementById('inpUrl').value = state.url;
+      document.getElementById('inpKey').value = state.key;
+      document.getElementById('apiModal').classList.remove('hidden');
     }
-
-    function setStatus(id, msg, isErr = false) {
-      const el = document.getElementById(id);
-      el.textContent = msg;
-      el.className = isErr ? 'status err' : 'status';
+    function closeApiModal() {
+      document.getElementById('apiModal').classList.add('hidden');
+    }
+    async function saveApiAndLoad() {
+      state.url = document.getElementById('inpUrl').value.trim().replace(/\/+$/, '');
+      state.key = document.getElementById('inpKey').value.trim();
+      localStorage.setItem('sb_url', state.url);
+      localStorage.setItem('sb_key', state.key);
+      closeApiModal();
+      await initApp();
     }
 
     async function sbFetch(path, opts = {}) {
-      const headers = {
-        apikey: state.key,
-        Authorization: `Bearer ${state.key}`,
-        'Content-Type': 'application/json',
-        ...(opts.headers || {})
-      };
-      const res = await fetch(`${state.url}/rest/v1/${path}`, { ...opts, headers });
+      const res = await fetch(`${state.url}/rest/v1/${path}`, {
+        ...opts,
+        headers: {
+          apikey: state.key,
+          Authorization: `Bearer ${state.key}`,
+          'Content-Type': 'application/json',
+          ...(opts.headers || {})
+        }
+      });
       if (!res.ok) {
         const txt = await res.text();
         throw new Error(`${res.status}: ${txt}`);
       }
-      if (res.status === 204) return null;
       const text = await res.text();
       return text ? JSON.parse(text) : null;
     }
 
-    async function saveConfigAndLoad() {
-      state.url = document.getElementById('sbUrl').value.trim().replace(/\/+$/, '');
-      state.key = document.getElementById('sbKey').value.trim();
-      localStorage.setItem('erapot_sb_url', state.url);
-      localStorage.setItem('erapot_sb_key', state.key);
-      if (!state.key) {
-        setStatus('cfgStatus', 'Anon key wajib diisi dulu cuy.', true);
-        return;
-      }
-      try {
-        setStatus('cfgStatus', 'Menghubungkan ke Supabase...');
-        await loadMaster();
-        setStatus('cfgStatus', 'Terkoneksi! Data master dimuat.');
-        document.getElementById('configCard').classList.add('hidden');
-      } catch (e) {
-        setStatus('cfgStatus', `Gagal konek: ${e.message}`, true);
-      }
+    function setMsg(id, text, isErr = false) {
+      const el = document.getElementById(id);
+      el.textContent = text || '';
+      el.className = `msg ${isErr ? 'err' : 'ok'}`;
     }
 
-    async function loadMaster() {
+    function switchTab(name) {
+      const map = {
+        nilai: ['tabNilai', 'tabBtnNilai'],
+        pendukung: ['tabPendukung', 'tabBtnPendukung'],
+        leger: ['tabLeger', 'tabBtnLeger'],
+        rapor: ['tabRapor', 'tabBtnRapor']
+      };
+      Object.entries(map).forEach(([k, [tabId, btnId]]) => {
+        document.getElementById(tabId).classList.toggle('hidden', k !== name);
+        document.getElementById(btnId).classList.toggle('active', k === name);
+      });
+      if (name === 'pendukung') loadPendukung().catch(e => setMsg('msgPendukung', e.message, true));
+      if (name === 'leger') loadLeger().catch(e => setMsg('msgLeger', e.message, true));
+      if (name === 'rapor') loadRaporData().catch(console.error);
+    }
+
+    function openPrintRapor() {
+      switchTab('rapor');
+      setTimeout(() => window.print(), 250);
+    }
+
+    async function initApp() {
+      if (!state.key) { openApiModal(); return; }
       const [periode, kelas] = await Promise.all([
         sbFetch('master_periode?order=id.desc'),
         sbFetch('master_kelas?order=kode_kelas.asc')
@@ -306,13 +491,16 @@
 
       const selP = document.getElementById('selPeriode');
       selP.innerHTML = state.periode.map(p =>
-        `<option value="${p.id}" ${p.is_aktif ? 'selected' : ''}>${p.tahun_pelajaran} - Smt ${p.semester}</option>`
+        `<option value="${p.id}">${p.tahun_pelajaran} - Smt ${p.semester}</option>`
       ).join('');
 
       const selK = document.getElementById('selKelas');
       selK.innerHTML = state.kelas.map(k =>
-        `<option value="${k.id}" ${k.kode_kelas === '12-DKV' ? 'selected' : ''}>${k.kode_kelas}</option>`
+        `<option value="${k.id}">${k.kode_kelas}</option>`
       ).join('');
+
+      const dk = state.kelas.find(k => k.kode_kelas === '12-DKV');
+      if (dk) selK.value = dk.id;
 
       await onContextChange();
     }
@@ -322,278 +510,297 @@
       const kelasId = document.getElementById('selKelas').value;
       if (!periodeId || !kelasId) return;
 
-      const [penugasan, anggota] = await Promise.all([
-        sbFetch(`penugasan_mapel?periode_id=eq.${periodeId}&kelas_id=eq.${kelasId}&select=id,mapel_id,master_mapel(kode_mapel,nama_mapel,urutan_tampil)`),
-        sbFetch(`anggota_kelas?periode_id=eq.${periodeId}&kelas_id=eq.${kelasId}&select=peserta_id,master_peserta(id,nis,nama_lengkap)`)
+      const [anggota, penugasan] = await Promise.all([
+        sbFetch(`anggota_kelas?kelas_id=eq.${kelasId}&select=peserta_id,master_peserta(id,nis,nama_lengkap)`),
+        sbFetch(`penugasan_mapel?periode_id=eq.${periodeId}&kelas_id=eq.${kelasId}&select=id,master_mapel(kode_mapel,nama_mapel)`)
       ]);
 
-      state.penugasan = (penugasan || []).sort((a, b) =>
-        (a.master_mapel?.urutan_tampil || 99) - (b.master_mapel?.urutan_tampil || 99)
-      );
       state.siswa = (anggota || [])
-        .map(x => x.master_peserta)
+        .map(a => a.master_peserta)
         .filter(Boolean)
         .sort((a, b) => String(a.nis).localeCompare(String(b.nis)));
 
-      const selMapel = document.getElementById('selPenugasan');
-      selMapel.innerHTML = state.penugasan.map(pm =>
-        `<option value="${pm.id}">${pm.master_mapel?.kode_mapel || ''} - ${pm.master_mapel?.nama_mapel || ''}</option>`
+      state.penugasan = penugasan || [];
+      const selM = document.getElementById('selMapel');
+      selM.innerHTML = state.penugasan.map(p =>
+        `<option value="${p.id}">${p.master_mapel?.kode_mapel || ''} - ${p.master_mapel?.nama_mapel || ''}</option>`
       ).join('');
 
-      const legerMapel = document.getElementById('legerMapel');
-      legerMapel.innerHTML = '<option value="">Semua Mapel</option>' + state.penugasan.map(pm =>
-        `<option value="${pm.master_mapel?.kode_mapel}">${pm.master_mapel?.kode_mapel} - ${pm.master_mapel?.nama_mapel}</option>`
-      ).join('');
-
-      const legerSiswa = document.getElementById('legerSiswa');
-      legerSiswa.innerHTML = '<option value="">Semua Siswa</option>' + state.siswa.map(s =>
-        `<option value="${s.nis}">${s.nis} - ${s.nama_lengkap}</option>`
-      ).join('');
-
-      await Promise.all([loadPenilaianDanNilai(), loadPendukung(), loadLeger()]);
+      await loadNilaiMatrix();
     }
 
-    async function loadPenilaianDanNilai() {
-      const penugasanId = document.getElementById('selPenugasan').value;
+    async function loadNilaiMatrix() {
+      const penugasanId = document.getElementById('selMapel').value;
       const aspek = document.getElementById('selAspek').value;
+      setMsg('msgNilai', '');
       if (!penugasanId) return;
 
       const cpList = await sbFetch(
-        `daftar_penilaian?penugasan_mapel_id=eq.${penugasanId}&aspek=eq.${aspek}&order=id.asc`
+        `daftar_penilaian?penugasan_id=eq.${penugasanId}&aspek=eq.${aspek}&order=id.asc`
       );
       state.cpList = cpList || [];
-      state.nilaiMap = {};
 
-      if (state.cpList.length) {
-        const ids = state.cpList.map(c => c.id).join(',');
-        const nilaiRows = await sbFetch(`nilai_siswa?penilaian_id=in.(${ids})`);
-        (nilaiRows || []).forEach(r => {
-          state.nilaiMap[`${r.peserta_id}_${r.penilaian_id}`] = r.nilai_remidi ?? r.nilai_asli ?? '';
-        });
+      const cpIds = state.cpList.map(c => c.id);
+      let nilaiRows = [];
+      if (cpIds.length) {
+        nilaiRows = await sbFetch(`nilai_siswa?penilaian_id=in.(${cpIds.join(',')})`);
       }
-      renderTabelNilai();
+      state.nilaiMap = {};
+      (nilaiRows || []).forEach(r => {
+        state.nilaiMap[`${r.penilaian_id}_${r.peserta_id}`] = r.nilai_asli;
+      });
+
+      renderNilaiMatrix();
     }
 
-    function renderTabelNilai() {
-      const thead = document.querySelector('#tblNilai thead');
-      const tbody = document.querySelector('#tblNilai tbody');
+    function renderNilaiMatrix() {
+      const thead = document.getElementById('theadNilai');
+      const tbody = document.getElementById('tbodyNilai');
 
       thead.innerHTML = `<tr>
         <th>NIS</th>
         <th>Nama Siswa</th>
-        ${state.cpList.map(cp => `<th>${cp.kode_cp || 'CP'}<br><small style="color:#94a3b8">${cp.judul || ''}</small></th>`).join('')}
+        ${state.cpList.map(c => `<th>${c.kode_cp || 'CP'}<br><small style="font-weight:400;color:#94a3b8;">${c.judul_cp || ''}</small></th>`).join('')}
         <th>Rata-rata</th>
       </tr>`;
 
       tbody.innerHTML = state.siswa.map(s => {
-        const cells = state.cpList.map(cp => {
-          const val = state.nilaiMap[`${s.id}_${cp.id}`] ?? '';
-          return `<td><input type="number" min="0" max="100" step="0.01"
-            data-peserta="${s.id}" data-cp="${cp.id}" value="${val}" oninput="recalcRow(this)" /></td>`;
-        }).join('');
-        return `<tr data-row-peserta="${s.id}">
+        const vals = state.cpList.map(c => state.nilaiMap[`${c.id}_${s.id}`]);
+        const nums = vals.map(Number).filter(n => !Number.isNaN(n) && n !== null);
+        const avg = nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2) : '-';
+        return `<tr>
           <td>${s.nis}</td>
           <td>${s.nama_lengkap}</td>
-          ${cells}
-          <td class="avg">-</td>
+          ${state.cpList.map(c => {
+            const v = state.nilaiMap[`${c.id}_${s.id}`];
+            return `<td><input type="number" min="0" max="100" step="0.01" data-cp="${c.id}" data-siswa="${s.id}" value="${v ?? ''}" oninput="recalcRow(this)" /></td>`;
+          }).join('')}
+          <td class="avg-cell">${avg}</td>
         </tr>`;
       }).join('');
-
-      document.querySelectorAll('#tblNilai tbody tr').forEach(tr => computeRowAvg(tr));
     }
 
-    function recalcRow(input) {
-      computeRowAvg(input.closest('tr'));
-    }
-
-    function computeRowAvg(tr) {
-      const inputs = [...tr.querySelectorAll('input[type="number"]')];
-      const nums = inputs.map(i => parseFloat(i.value)).filter(n => !Number.isNaN(n));
-      const avgCell = tr.querySelector('.avg');
-      avgCell.textContent = nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2) : '-';
+    function recalcRow(inp) {
+      const tr = inp.closest('tr');
+      const nums = [...tr.querySelectorAll('input[type="number"]')]
+        .map(i => i.value.trim())
+        .filter(v => v !== '')
+        .map(Number)
+        .filter(n => !Number.isNaN(n));
+      tr.querySelector('.avg-cell').textContent = nums.length
+        ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2)
+        : '-';
     }
 
     async function tambahCP() {
-      const penugasanId = document.getElementById('selPenugasan').value;
+      const penugasanId = document.getElementById('selMapel').value;
       const aspek = document.getElementById('selAspek').value;
-      const kode_cp = document.getElementById('cpKode').value.trim();
+      const kode = document.getElementById('cpKode').value.trim();
       const judul = document.getElementById('cpJudul').value.trim();
-      if (!penugasanId || !kode_cp) {
-        setStatus('nilaiStatus', 'Isi Kode CP dulu cuy.', true);
-        return;
-      }
+      if (!kode || !judul) return setMsg('msgNilai', 'Isi Kode CP dan Judul CP dulu.', true);
+
       try {
         await sbFetch('daftar_penilaian', {
           method: 'POST',
           headers: { Prefer: 'return=representation' },
-          body: JSON.stringify([{
-            penugasan_mapel_id: Number(penugasanId),
-            aspek,
-            jenis: 'CP',
-            kode_cp,
-            judul: judul || kode_cp,
-            dihitung_hpa: true
-          }])
+          body: JSON.stringify({ penugasan_id: Number(penugasanId), aspek, kode_cp: kode, judul_cp: judul })
         });
         document.getElementById('cpKode').value = '';
         document.getElementById('cpJudul').value = '';
-        setStatus('nilaiStatus', 'CP berhasil ditambahkan.');
-        await loadPenilaianDanNilai();
+        setMsg('msgNilai', 'CP berhasil ditambahkan.');
+        await loadNilaiMatrix();
       } catch (e) {
-        setStatus('nilaiStatus', `Gagal tambah CP: ${e.message}`, true);
+        setMsg('msgNilai', `Gagal tambah CP: ${e.message}`, true);
       }
     }
 
     async function simpanSemuaNilai() {
-      const inputs = [...document.querySelectorAll('#tblNilai tbody input[type="number"]')];
+      const inputs = [...document.querySelectorAll('#tbodyNilai input[type="number"]')];
       const payload = [];
       for (const inp of inputs) {
-        if (inp.value === '') continue;
+        const raw = inp.value.trim();
+        if (raw === '') continue;
+        const num = Number(raw);
+        if (Number.isNaN(num) || num < 0 || num > 100) {
+          return setMsg('msgNilai', `Nilai di luar 0–100 terdeteksi: "${raw}"`, true);
+        }
         payload.push({
           penilaian_id: Number(inp.dataset.cp),
-          peserta_id: Number(inp.dataset.peserta),
-          nilai_asli: Number(inp.value)
+          peserta_id: Number(inp.dataset.siswa),
+          nilai_asli: num
         });
       }
-      if (!payload.length) {
-        setStatus('nilaiStatus', 'Belum ada nilai yang diisi.', true);
-        return;
-      }
+      if (!payload.length) return setMsg('msgNilai', 'Tidak ada nilai untuk disimpan.', true);
+
       try {
         await sbFetch('nilai_siswa?on_conflict=penilaian_id,peserta_id', {
           method: 'POST',
-          headers: { Prefer: 'resolution=merge-duplicates' },
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
           body: JSON.stringify(payload)
         });
-        setStatus('nilaiStatus', `Tersimpan ${payload.length} nilai ke Supabase!`);
-        await loadLeger();
+        setMsg('msgNilai', `Berhasil menyimpan ${payload.length} data nilai.`);
+        await loadNilaiMatrix();
       } catch (e) {
-        setStatus('nilaiStatus', `Gagal simpan nilai: ${e.message}`, true);
+        setMsg('msgNilai', `Gagal simpan nilai: ${e.message}`, true);
       }
     }
 
     async function loadPendukung() {
       const periodeId = document.getElementById('selPeriode').value;
-      if (!periodeId) return;
-      const [abs, sikap, catatan] = await Promise.all([
+      const [abs, sikapSp, sikapSo, cat] = await Promise.all([
         sbFetch(`rekap_absensi?periode_id=eq.${periodeId}`),
-        sbFetch(`sikap_siswa?periode_id=eq.${periodeId}`),
+        sbFetch(`sikap_siswa?periode_id=eq.${periodeId}&aspek=eq.SPIRITUAL`),
+        sbFetch(`sikap_siswa?periode_id=eq.${periodeId}&aspek=eq.SOSIAL`),
         sbFetch(`catatan_wali_kelas?periode_id=eq.${periodeId}`)
       ]);
-      const absMap = Object.fromEntries((abs || []).map(r => [r.peserta_id, r]));
-      const spMap = Object.fromEntries((sikap || []).filter(r => r.aspek === 'SPIRITUAL').map(r => [r.peserta_id, r]));
-      const soMap = Object.fromEntries((sikap || []).filter(r => r.aspek === 'SOSIAL').map(r => [r.peserta_id, r]));
-      const catMap = Object.fromEntries((catatan || []).map(r => [r.peserta_id, r]));
 
-      const tbody = document.querySelector('#tblPendukung tbody');
-      tbody.innerHTML = state.siswa.map(s => {
-        const a = absMap[s.id] || { sakit: 0, izin: 0, alpha: 0 };
-        const sp = spMap[s.id] || { predikat: 'Baik', deskripsi: '' };
-        const so = soMap[s.id] || { predikat: 'Baik', deskripsi: '' };
-        const c = catMap[s.id] || { catatan: '', keputusan: 'Lulus / Naik Tingkat' };
-        return `<tr data-peserta="${s.id}">
+      const mAbs = Object.fromEntries((abs || []).map(r => [r.peserta_id, r]));
+      const mSp = Object.fromEntries((sikapSp || []).map(r => [r.peserta_id, r]));
+      const mSo = Object.fromEntries((sikapSo || []).map(r => [r.peserta_id, r]));
+      const mCat = Object.fromEntries((cat || []).map(r => [r.peserta_id, r]));
+
+      document.getElementById('tbodyPendukung').innerHTML = state.siswa.map(s => {
+        const a = mAbs[s.id] || {};
+        const sp = mSp[s.id] || {};
+        const so = mSo[s.id] || {};
+        const c = mCat[s.id] || {};
+        return `<tr data-siswa="${s.id}">
           <td>${s.nis}</td>
           <td>${s.nama_lengkap}</td>
-          <td><input type="number" min="0" class="sakit" value="${a.sakit ?? 0}" /></td>
-          <td><input type="number" min="0" class="izin" value="${a.izin ?? 0}" /></td>
-          <td><input type="number" min="0" class="alpha" value="${a.alpha ?? 0}" /></td>
-          <td><input type="text" class="sp" value="${sp.predikat || 'Baik'}" /></td>
-          <td><input type="text" class="so" value="${so.predikat || 'Baik'}" /></td>
-          <td><input type="text" class="cat" style="min-width:260px;" value="${(c.catatan || '').replace(/"/g, '&quot;')}" /></td>
+          <td><input type="number" min="0" class="p-sakit" value="${a.sakit ?? 0}" /></td>
+          <td><input type="number" min="0" class="p-izin" value="${a.izin ?? 0}" /></td>
+          <td><input type="number" min="0" class="p-alpha" value="${a.alpha ?? 0}" /></td>
+          <td><input class="p-sp-pred" value="${sp.predikat ?? 'B'}" style="width:65px;" /></td>
+          <td><input class="p-sp-desc" value="${sp.deskripsi ?? ''}" style="width:160px;" /></td>
+          <td><input class="p-so-pred" value="${so.predikat ?? 'B'}" style="width:65px;" /></td>
+          <td><input class="p-so-desc" value="${so.deskripsi ?? ''}" style="width:160px;" /></td>
+          <td><input class="p-cat" value="${c.catatan ?? ''}" style="width:200px;" /></td>
+          <td><input class="p-kep" value="${c.keputusan ?? ''}" style="width:140px;" /></td>
         </tr>`;
       }).join('');
     }
 
     async function simpanPendukung() {
       const periodeId = Number(document.getElementById('selPeriode').value);
-      const rows = [...document.querySelectorAll('#tblPendukung tbody tr')];
-      const absPayload = [];
-      const sikapPayload = [];
-      const catPayload = [];
+      const rows = [...document.querySelectorAll('#tbodyPendukung tr')];
+      const absPayload = [], sikapPayload = [], catPayload = [];
 
-      for (const tr of rows) {
-        const peserta_id = Number(tr.dataset.peserta);
+      rows.forEach(tr => {
+        const sid = Number(tr.dataset.siswa);
         absPayload.push({
-          periode_id: periodeId,
-          peserta_id,
-          sakit: Number(tr.querySelector('.sakit').value || 0),
-          izin: Number(tr.querySelector('.izin').value || 0),
-          alpha: Number(tr.querySelector('.alpha').value || 0)
+          periode_id: periodeId, peserta_id: sid,
+          sakit: Number(tr.querySelector('.p-sakit').value || 0),
+          izin: Number(tr.querySelector('.p-izin').value || 0),
+          alpha: Number(tr.querySelector('.p-alpha').value || 0)
         });
         sikapPayload.push(
-          { periode_id: periodeId, peserta_id, aspek: 'SPIRITUAL', predikat: tr.querySelector('.sp').value || 'Baik' },
-          { periode_id: periodeId, peserta_id, aspek: 'SOSIAL', predikat: tr.querySelector('.so').value || 'Baik' }
+          { periode_id: periodeId, peserta_id: sid, aspek: 'SPIRITUAL', predikat: tr.querySelector('.p-sp-pred').value.trim(), deskripsi: tr.querySelector('.p-sp-desc').value.trim() },
+          { periode_id: periodeId, peserta_id: sid, aspek: 'SOSIAL', predikat: tr.querySelector('.p-so-pred').value.trim(), deskripsi: tr.querySelector('.p-so-desc').value.trim() }
         );
         catPayload.push({
-          periode_id: periodeId,
-          peserta_id,
-          catatan: tr.querySelector('.cat').value || '',
-          keputusan: 'Lulus / Naik Tingkat'
+          periode_id: periodeId, peserta_id: sid,
+          catatan: tr.querySelector('.p-cat').value.trim(),
+          keputusan: tr.querySelector('.p-kep').value.trim()
         });
-      }
+      });
 
       try {
         await Promise.all([
-          sbFetch('rekap_absensi?on_conflict=periode_id,peserta_id', {
-            method: 'POST',
-            headers: { Prefer: 'resolution=merge-duplicates' },
-            body: JSON.stringify(absPayload)
-          }),
-          sbFetch('sikap_siswa?on_conflict=periode_id,peserta_id,aspek', {
-            method: 'POST',
-            headers: { Prefer: 'resolution=merge-duplicates' },
-            body: JSON.stringify(sikapPayload)
-          }),
-          sbFetch('catatan_wali_kelas?on_conflict=periode_id,peserta_id', {
-            method: 'POST',
-            headers: { Prefer: 'resolution=merge-duplicates' },
-            body: JSON.stringify(catPayload)
-          })
+          sbFetch('rekap_absensi?on_conflict=periode_id,peserta_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(absPayload) }),
+          sbFetch('sikap_siswa?on_conflict=periode_id,peserta_id,aspek', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(sikapPayload) }),
+          sbFetch('catatan_wali_kelas?on_conflict=periode_id,peserta_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(catPayload) })
         ]);
-        setStatus('pendukungStatus', 'Absensi, sikap, dan catatan wali kelas tersimpan!');
-        await loadLeger();
+        setMsg('msgPendukung', 'Data absensi, sikap, dan catatan tersimpan.');
       } catch (e) {
-        setStatus('pendukungStatus', `Gagal simpan: ${e.message}`, true);
+        setMsg('msgPendukung', `Gagal simpan pendukung: ${e.message}`, true);
       }
     }
 
     async function loadLeger() {
       const periodeId = document.getElementById('selPeriode').value;
-      if (!periodeId || !state.key) return;
-      let q = `v_leger_rapor?periode_id=eq.${periodeId}&order=nis.asc,urutan_tampil.asc`;
-      const mapel = document.getElementById('legerMapel').value;
-      const siswa = document.getElementById('legerSiswa').value;
-      if (mapel) q += `&kode_mapel=eq.${encodeURIComponent(mapel)}`;
-      if (siswa) q += `&nis=eq.${encodeURIComponent(siswa)}`;
-
-      const rows = await sbFetch(q);
-      const tbody = document.querySelector('#tblLeger tbody');
-      tbody.innerHTML = (rows || []).map(r => `<tr>
+      const rows = await sbFetch(`v_leger_rapor?periode_id=eq.${periodeId}&order=nis.asc,urutan_tampil.asc`);
+      state.raporRows = rows || [];
+      document.getElementById('tbodyLeger').innerHTML = state.raporRows.map(r => `<tr>
         <td>${r.nis}</td>
         <td>${r.nama_lengkap}</td>
-        <td>${r.kode_mapel}</td>
-        <td>${r.kkm ?? 80}</td>
-        <td>${r.jumlah_cp_pengetahuan ?? 0}</td>
-        <td>${r.nilai_pengetahuan ?? '-'}</td>
-        <td>${r.predikat_pengetahuan ?? '-'}</td>
-        <td>${r.nilai_keterampilan ?? '-'}</td>
-        <td>${r.predikat_keterampilan ?? '-'}</td>
-        <td>${r.sakit}/${r.izin}/${r.alpha}</td>
+        <td>${r.nama_mapel || r.kode_mapel}</td>
+        <td>${fmtNilai(r.kkm ?? 80)}</td>
+        <td>${fmtNilai(r.nilai_pengetahuan)}</td>
+        <td>${r.predikat_pengetahuan || '-'}</td>
+        <td>${fmtNilai(r.nilai_keterampilan)}</td>
+        <td>${r.predikat_keterampilan || '-'}</td>
+        <td>${r.sakit ?? 0}/${r.izin ?? 0}/${r.alpha ?? 0}</td>
+        <td>${r.catatan_wali_kelas || '-'}</td>
       </tr>`).join('');
     }
 
-    function switchTab(name) {
-      ['nilai', 'pendukung', 'leger'].forEach(t => {
-        document.getElementById('tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== name);
-      });
-      document.getElementById('tabBtnNilai').classList.toggle('active', name === 'nilai');
-      document.getElementById('tabBtnPendukung').classList.toggle('active', name === 'pendukung');
-      document.getElementById('tabBtnLeger').classList.toggle('active', name === 'leger');
+    function fmtNilai(v) {
+      if (v === null || v === undefined || v === '') return '-';
+      const n = Number(v);
+      return Number.isNaN(n) ? '-' : n.toFixed(2);
     }
 
-    if (state.key) {
-      loadMaster().catch(e => setStatus('cfgStatus', e.message, true));
+    async function loadRaporData() {
+      const periodeId = document.getElementById('selPeriode').value;
+      if (!periodeId || !state.key) return;
+
+      const sel = document.getElementById('raporSiswa');
+      const prev = sel.value;
+      sel.innerHTML = state.siswa.map(s => `<option value="${s.nis}">${s.nis} - ${s.nama_lengkap}</option>`).join('');
+      if (prev) sel.value = prev;
+
+      const rows = await sbFetch(`v_leger_rapor?periode_id=eq.${periodeId}&order=nis.asc,urutan_tampil.asc`);
+      state.raporRows = rows || [];
+      renderRaporSiswa();
     }
+
+    function renderRaporSiswa() {
+      const nis = document.getElementById('raporSiswa').value;
+      const rows = state.raporRows.filter(r => String(r.nis) === String(nis));
+      const first = rows[0] || {};
+
+      const pObj = state.periode.find(p => String(p.id) === String(document.getElementById('selPeriode').value));
+      if (pObj) {
+        document.getElementById('raporPeriodeLabel').textContent =
+          `Tahun Pelajaran ${pObj.tahun_pelajaran} — Semester ${pObj.semester === 2 ? 'Genap' : 'Ganjil'}`;
+      }
+
+      document.getElementById('rNama').textContent = first.nama_lengkap || '-';
+      document.getElementById('rNis').textContent = nis || '-';
+      document.getElementById('rKelas').textContent = first.kode_kelas || '12-DKV';
+      document.getElementById('rKkm').textContent = fmtNilai(first.kkm ?? 80);
+
+      document.getElementById('rMapelBody').innerHTML = rows.length ? rows.map((r, i) => `<tr>
+        <td style="text-align:center;">${i + 1}</td>
+        <td>${r.nama_mapel || r.kode_mapel}</td>
+        <td style="text-align:center;">${fmtNilai(r.kkm ?? 80)}</td>
+        <td style="text-align:center;">${fmtNilai(r.nilai_pengetahuan)}</td>
+        <td style="text-align:center;">${r.predikat_pengetahuan || '-'}</td>
+        <td style="text-align:center;">${fmtNilai(r.nilai_keterampilan)}</td>
+        <td style="text-align:center;">${r.predikat_keterampilan || '-'}</td>
+      </tr>`).join('') : `<tr><td colspan="7" style="text-align:center;">Belum ada data leger untuk siswa ini.</td></tr>`;
+
+      document.getElementById('rSakit').textContent = first.sakit ?? 0;
+      document.getElementById('rIzin').textContent = first.izin ?? 0;
+      document.getElementById('rAlpha').textContent = first.alpha ?? 0;
+
+      const spPred = first.sikap_spiritual_predikat || '-';
+      const spDesc = first.sikap_spiritual_deskripsi || '';
+      const soPred = first.sikap_sosial_predikat || '-';
+      const soDesc = first.sikap_sosial_deskripsi || '';
+      document.getElementById('rSikapSp').innerHTML = `<strong>${spPred}</strong>${spDesc ? `<br><small>${spDesc}</small>` : ''}`;
+      document.getElementById('rSikapSo').innerHTML = `<strong>${soPred}</strong>${soDesc ? `<br><small>${soDesc}</small>` : ''}`;
+
+      document.getElementById('rCatatan').textContent = first.catatan_wali_kelas || '-';
+      document.getElementById('rKeputusan').textContent = first.keputusan_wali_kelas || '-';
+      document.getElementById('rKepsekNama').textContent = document.getElementById('raporKepsek').value || '-';
+      document.getElementById('rWalasNama').textContent = document.getElementById('raporWalas').value || '-';
+    }
+
+    initApp().catch(err => {
+      console.error(err);
+      setMsg('msgNilai', `Gagal memuat data: ${err.message}`, true);
+    });
   </script>
 </body>
 </html>
