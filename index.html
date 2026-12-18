@@ -68,6 +68,26 @@
     }
     button:hover { background: var(--accent-hover); }
     button.secondary { background: var(--panel); color: var(--text); border-color: var(--border); }
+    .check-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .check-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] { width: auto; margin: 0; }
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .tabs button.active { background: var(--accent); color: #06281e; border-color: var(--accent); }
     .tabs button:not(.active) { background: var(--panel); color: var(--text); }
@@ -96,55 +116,85 @@
       width: 100%; max-width: 520px; padding: 18px;
     }
 
-    /* Lembar Rapor Cetak A4 (Mirip Format Excel) */
+    /* Layout Rapor Meniru Excel SMK Endang Darma Ayu */
     .rapor-sheet {
       background: #ffffff;
-      color: #111827;
-      padding: 22px 26px;
-      border-radius: 8px;
-      font-family: "Times New Roman", Times, serif;
+      color: #000000;
+      padding: 20px 24px;
+      border-radius: 6px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      line-height: 1.35;
     }
-    .rapor-kop {
+    .rapor-title {
       text-align: center;
-      border-bottom: 3px double #111827;
-      padding-bottom: 7px;
-      margin-bottom: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin: 0 0 12px;
+      text-transform: uppercase;
     }
-    .rapor-kop h2 { margin: 0; font-size: 17px; text-transform: uppercase; }
-    .rapor-kop p { margin: 2px 0; font-size: 12.5px; }
-    .rapor-meta { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 12.5px; }
-    .rapor-meta td { border: none; padding: 2px 6px; white-space: normal; }
-    .rapor-table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 10px; }
+    .rapor-identitas {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 6px 24px;
+      margin-bottom: 12px;
+      font-size: 11px;
+    }
+    .rapor-identitas table { width: 100%; border-collapse: collapse; }
+    .rapor-identitas td { border: none; padding: 1.5px 2px; color: #000; background: #fff; white-space: normal; }
+    .sec-title { font-weight: 700; font-size: 11.5px; margin: 11px 0 4px; text-transform: uppercase; }
+    .sub-title { font-weight: 700; font-size: 11px; margin: 6px 0 3px; }
+    .rapor-table { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-bottom: 8px; }
     .rapor-table th, .rapor-table td {
-      border: 1px solid #111827;
-      padding: 4px 6px;
-      color: #111827;
+      border: 1px solid #000;
+      padding: 4px 5px;
+      color: #000;
       background: #fff;
       white-space: normal;
       vertical-align: top;
     }
-    .rapor-table th { background: #f3f4f6; text-align: center; vertical-align: middle; }
-    .rapor-keputusan {
-      border: 1px solid #111827;
+    .rapor-table th { text-align: center; font-weight: 700; vertical-align: middle; }
+    .rapor-table tr.group-row td { font-weight: 700; background: #f8fafc; }
+    .pred-d { color: #dc2626 !important; font-weight: 700; }
+    .rapor-box {
+      border: 1px solid #000;
+      min-height: 54px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      white-space: pre-line;
+      break-inside: avoid;
+    }
+    .rapor-keputusan-box {
+      border: 1.5px solid #000;
       padding: 7px 10px;
-      font-size: 12px;
-      margin-bottom: 14px;
-      background: #fafafa;
+      margin: 8px 0 14px;
+      font-size: 11.5px;
+      break-inside: avoid;
     }
     .rapor-ttd {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 24px;
       margin-top: 18px;
-      font-size: 12.5px;
+      font-size: 11px;
       text-align: center;
       break-inside: avoid;
     }
     .rapor-ttd.three-cols { grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .rapor-ttd .space { height: 58px; }
+    .rapor-ttd .space { height: 56px; }
+    .rapor-footer {
+      margin-top: 14px;
+      padding-top: 4px;
+      border-top: 1px dashed #64748b;
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: #334155;
+    }
 
     @media print {
-      @page { size: A4 portrait; margin: 10mm 11mm; }
+      @page { size: A4 portrait; margin: 10mm; }
       header, .config-card, .tabs, .toolbar, .no-print, #tabNilai, #tabPendukung, #tabLeger, .modal-backdrop {
         display: none !important;
       }
@@ -157,6 +207,7 @@
       }
       #tabRapor { display: block !important; }
       .rapor-sheet { padding: 0; border-radius: 0; }
+      .page-break { page-break-before: always; break-before: page; }
     }
   </style>
 </head>
@@ -278,105 +329,209 @@
 
     <!-- TAB 4: PRINT VIEW RAPOR -->
     <div class="card hidden" id="tabRapor">
-      <div class="grid no-print" style="margin-bottom:14px;">
-        <div>
-          <label>Pilih Siswa</label>
-          <select id="raporSiswa" onchange="renderRaporSiswa()"></select>
+      <div class="no-print" style="margin-bottom:14px;">
+        <div class="grid">
+          <div>
+            <label>Pilih Siswa</label>
+            <select id="raporSiswa" onchange="renderRaporSiswa()"></select>
+          </div>
+          <div>
+            <label>Status Naik / Lulus</label>
+            <select id="raporKeputusanStatus" onchange="renderRaporSiswa()">
+              <option value="AUTO">Otomatis (dari DB / Jenjang)</option>
+              <option value="LULUS">LULUS (Kelas XII)</option>
+              <option value="TIDAK_LULUS">TIDAK LULUS (Kelas XII)</option>
+              <option value="NAIK">NAIK KELAS</option>
+              <option value="TIDAK_NAIK">TIDAK NAIK KELAS</option>
+            </select>
+          </div>
+          <div>
+            <label>Tanggal Cetak</label>
+            <input id="raporTanggal" value="Indramayu, 22 Desember 2026" oninput="renderRaporSiswa()" />
+          </div>
+          <div>
+            <label>Wali Kelas</label>
+            <input id="raporWalas" value="Muhammad Chaidir, S.Pd" oninput="renderRaporSiswa()" />
+          </div>
+          <div>
+            <label>Kepala Sekolah</label>
+            <input id="raporKepsek" value="Kepala SMK Endang Darma Ayu" oninput="renderRaporSiswa()" />
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button onclick="window.print()">Cetak Rapor Ini</button>
+          </div>
         </div>
-        <div>
-          <label>Keputusan Akhir / Jenjang</label>
-          <select id="raporKeputusanMode" onchange="renderRaporSiswa()">
-            <option value="AUTO">Ikut Data Wali Kelas / Otomatis</option>
-            <option value="LULUS">Lulus (Kelas XII)</option>
-            <option value="TIDAK_LULUS">Tidak Lulus (Kelas XII)</option>
-            <option value="NAIK">Naik Kelas</option>
-            <option value="TIDAK_NAIK">Tinggal / Tidak Naik Kelas</option>
-          </select>
-        </div>
-        <div>
-          <label>Kota &amp; Tanggal Cetak</label>
-          <input id="raporTanggal" value="Indramayu, 19 Desember 2026" oninput="renderRaporSiswa()" />
-        </div>
-        <div>
-          <label>Nama Wali Kelas</label>
-          <input id="raporWalas" value="Wali Kelas 12-DKV" oninput="renderRaporSiswa()" />
-        </div>
-        <div id="wrapKepsekInput">
-          <label>Nama Kepala Sekolah (Genap)</label>
-          <input id="raporKepsek" value="Kepala SMK Endang Darma Ayu" oninput="renderRaporSiswa()" />
-        </div>
-        <div style="display:flex;align-items:flex-end;gap:8px;">
-          <button onclick="window.print()">Cetak Rapor Ini</button>
+
+        <div class="check-row">
+          <label>
+            <input type="checkbox" id="chkTampilKeputusan" checked onchange="renderRaporSiswa()" />
+            Tampilkan Bagian Naik Kelas / Lulus
+          </label>
+          <label>
+            <input type="checkbox" id="chkTampilKepsek" onchange="renderRaporSiswa()" />
+            Tampilkan Tanda Tangan Kepala Sekolah
+          </label>
+          <label>
+            <input type="checkbox" id="chkPageBreakB" onchange="renderRaporSiswa()" />
+            Pisah Halaman Sebelum Bagian B
+          </label>
         </div>
       </div>
 
       <div id="raporSheet" class="rapor-sheet">
-        <div class="rapor-kop">
-          <h2>SMK Endang Darma Ayu</h2>
-          <p>Laporan Hasil Belajar Peserta Didik (E-Rapot ERAPORTUNO)</p>
-          <p id="raporPeriodeLabel">Tahun Pelajaran 2026/2027 — Semester Genap</p>
+        <div class="rapor-title">LAPORAN PENCAPAIAN KOMPETENSI PESERTA DIDIK</div>
+
+        <div class="rapor-identitas">
+          <table>
+            <tr><td style="width:110px;">Nama Sekolah</td><td>: <strong>SMK ENDANG DARMA AYU</strong></td></tr>
+            <tr><td>Alamat</td><td>: Jl. Gatot Subroto No. 5 Karanganyar Indramayu</td></tr>
+            <tr><td>Nama</td><td>: <strong id="rNama">-</strong></td></tr>
+            <tr><td>Nomor Induk</td><td>: <strong id="rNis">-</strong></td></tr>
+          </table>
+          <table>
+            <tr><td style="width:105px;">Kelas</td><td>: <strong id="rKelas">XII-DKV</strong></td></tr>
+            <tr><td>Semester</td><td>: <strong id="rSemester">1 (Satu)</strong></td></tr>
+            <tr><td>Tahun Pelajaran</td><td>: <strong id="rTahun">2026-2027</strong></td></tr>
+          </table>
         </div>
 
-        <table class="rapor-meta">
-          <tr>
-            <td style="width:18%;">Nama Peserta Didik</td>
-            <td style="width:42%;">: <strong id="rNama">-</strong></td>
-            <td style="width:16%;">Kelas</td>
-            <td style="width:24%;">: <span id="rKelas">12-DKV</span></td>
-          </tr>
-          <tr>
-            <td>NIS</td>
-            <td>: <span id="rNis">-</span></td>
-            <td>KKM Tunggal</td>
-            <td>: <span id="rKkm">80.00</span></td>
-          </tr>
-        </table>
-
+        <div class="sec-title">A. SIKAP</div>
+        <div class="sub-title">1. Sikap Spiritual</div>
         <table class="rapor-table">
           <thead>
-            <tr>
-              <th style="width:36px;">No</th>
-              <th style="width:22%;">Mata Pelajaran</th>
-              <th style="width:56px;">KKM</th>
-              <th style="width:58px;">Nilai P</th>
-              <th style="width:48px;">Pred P</th>
-              <th style="width:58px;">Nilai K</th>
-              <th style="width:48px;">Pred K</th>
-              <th>Capaian Kompetensi / Redaksi CP</th>
-            </tr>
-          </thead>
-          <tbody id="rMapelBody"></tbody>
-        </table>
-
-        <table class="rapor-table">
-          <thead>
-            <tr>
-              <th colspan="3">Ketidakhadiran</th>
-              <th>Sikap Spiritual</th>
-              <th>Sikap Sosial</th>
-            </tr>
-            <tr>
-              <th style="width:54px;">Sakit</th>
-              <th style="width:54px;">Izin</th>
-              <th style="width:54px;">Alpha</th>
-              <th>Predikat &amp; Deskripsi</th>
-              <th>Predikat &amp; Deskripsi</th>
-            </tr>
+            <tr><th style="width:95px;">Predikat</th><th>Deskripsi</th></tr>
           </thead>
           <tbody>
             <tr>
-              <td style="text-align:center;" id="rSakit">0</td>
-              <td style="text-align:center;" id="rIzin">0</td>
-              <td style="text-align:center;" id="rAlpha">0</td>
-              <td id="rSikapSp">-</td>
-              <td id="rSikapSo">-</td>
+              <td style="text-align:center;" id="rSpPred">Baik</td>
+              <td id="rSpDesc">-</td>
             </tr>
           </tbody>
         </table>
 
-        <div class="rapor-keputusan">
-          <div><strong>Catatan Wali Kelas:</strong> <span id="rCatatan">-</span></div>
-          <div style="margin-top:4px;"><strong>Keterangan / Keputusan:</strong> <span id="rKeputusan">-</span></div>
+        <div class="sub-title">2. Sikap Sosial</div>
+        <table class="rapor-table">
+          <thead>
+            <tr><th style="width:95px;">Predikat</th><th>Deskripsi</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:center;" id="rSoPred">Baik</td>
+              <td id="rSoDesc">-</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div id="secBWrap">
+          <div class="sec-title">B. PENGETAHUAN DAN KETERAMPILAN</div>
+          <div style="font-weight:700;margin-bottom:4px;">KKM Satuan Pendidikan : <span id="rKkm">80</span></div>
+          <table class="rapor-table">
+            <thead>
+              <tr>
+                <th rowspan="2" style="width:36px;">No</th>
+                <th rowspan="2" style="width:140px;">Muatan Pelajaran</th>
+                <th colspan="3">Pengetahuan</th>
+                <th colspan="3">Keterampilan</th>
+              </tr>
+              <tr>
+                <th style="width:42px;">Nilai</th>
+                <th style="width:42px;">Pred</th>
+                <th>Deskripsi</th>
+                <th style="width:42px;">Nilai</th>
+                <th style="width:42px;">Pred</th>
+                <th>Deskripsi</th>
+              </tr>
+            </thead>
+            <tbody id="rMapelBody"></tbody>
+          </table>
+        </div>
+
+        <table class="rapor-table" style="margin-top:8px;">
+          <thead>
+            <tr>
+              <th rowspan="2" style="width:70px;">KKM</th>
+              <th colspan="4">Predikat</th>
+            </tr>
+            <tr>
+              <th>Kurang (D)</th>
+              <th>Cukup (C)</th>
+              <th>Baik (B)</th>
+              <th>Sangat Baik (A)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:center;font-weight:700;" id="rKkmLeg">80</td>
+              <td style="text-align:center;">&lt; 80</td>
+              <td style="text-align:center;">80 - 86</td>
+              <td style="text-align:center;">87 - 93</td>
+              <td style="text-align:center;">94 - 100</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sec-title">C. PRAKTEK KERJA LAPANGAN</div>
+        <table class="rapor-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">No.</th>
+              <th>Mitra DU/DI</th>
+              <th>Lokasi</th>
+              <th style="width:95px;">Lamanya (bulan)</th>
+              <th style="width:70px;">Nilai</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="text-align:center;">1</td><td>-</td><td>-</td><td style="text-align:center;">-</td><td style="text-align:center;">-</td></tr>
+          </tbody>
+        </table>
+
+        <div class="sec-title">D. EKSTRAKURIKULER</div>
+        <table class="rapor-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">No.</th>
+              <th>Kegiatan Ekstrakurikuler</th>
+              <th style="width:65px;">Nilai</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="text-align:center;">1</td><td>Pramuka</td><td style="text-align:center;">B</td><td>Baik</td></tr>
+          </tbody>
+        </table>
+
+        <div class="sec-title">E. PRESTASI</div>
+        <table class="rapor-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">No.</th>
+              <th>Jenis Prestasi</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="text-align:center;">1.</td><td>-</td><td>-</td></tr>
+          </tbody>
+        </table>
+
+        <div class="sec-title">F. KETIDAKHADIRAN</div>
+        <table class="rapor-table" style="max-width:340px;">
+          <tbody>
+            <tr><td>Sakit</td><td style="text-align:right;width:90px;"><span id="rSakit">0</span> hari</td></tr>
+            <tr><td>Izin</td><td style="text-align:right;"><span id="rIzin">0</span> hari</td></tr>
+            <tr><td>Tanpa Keterangan</td><td style="text-align:right;"><span id="rAlpha">0</span> hari</td></tr>
+          </tbody>
+        </table>
+
+        <div class="sec-title">G. CATATAN WALI KELAS</div>
+        <div class="rapor-box" id="rCatatan">-</div>
+
+        <div class="sec-title">H. TANGGAPAN ORANG TUA</div>
+        <div class="rapor-box"></div>
+
+        <div id="rKeputusanWrap" class="rapor-keputusan-box">
+          <strong>Keputusan / Keterangan:</strong> <span id="rKeputusan">-</span>
         </div>
 
         <div id="rTtdGrid" class="rapor-ttd">
@@ -386,16 +541,21 @@
             <div><u id="rKepsekNama">Kepala SMK Endang Darma Ayu</u></div>
           </div>
           <div>
-            <div>Orang Tua / Wali</div>
+            <div>Mengetahui,<br>Orang Tua/Wali,</div>
             <div class="space"></div>
-            <div>______________________</div>
+            <div>.................................</div>
           </div>
           <div>
-            <div id="rTanggalLabel">Indramayu, 19 Desember 2026</div>
+            <div id="rTanggal">Indramayu, 22 Desember 2026</div>
             <div>Wali Kelas</div>
             <div class="space"></div>
-            <div><u id="rWalasNama">Wali Kelas 12-DKV</u></div>
+            <div><strong id="rWalasNama">Muhammad Chaidir, S.Pd</strong></div>
           </div>
+        </div>
+
+        <div class="rapor-footer">
+          <span>Raport SMK ENDANG DARMA AYU</span>
+          <span id="rFooterMeta">-</span>
         </div>
       </div>
     </div>
@@ -440,9 +600,7 @@
       document.getElementById('inpKey').value = state.key;
       document.getElementById('apiModal').classList.remove('hidden');
     }
-    function closeApiModal() {
-      document.getElementById('apiModal').classList.add('hidden');
-    }
+    function closeApiModal() { document.getElementById('apiModal').classList.add('hidden'); }
     async function saveApiAndLoad() {
       state.url = document.getElementById('inpUrl').value.trim().replace(/\/+$/, '');
       state.key = document.getElementById('inpKey').value.trim();
@@ -462,12 +620,9 @@
           ...(opts.headers || {})
         }
       });
-      if (!res.ok) {
-        const txt = await res.text();
-        throw new Error(`${res.status}: ${txt}`);
-      }
-      const text = await res.text();
-      return text ? JSON.parse(text) : null;
+      if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+      const t = await res.text();
+      return t ? JSON.parse(t) : null;
     }
 
     function setMsg(id, text, isErr = false) {
@@ -512,10 +667,7 @@
       ).join('');
 
       const selK = document.getElementById('selKelas');
-      selK.innerHTML = state.kelas.map(k =>
-        `<option value="${k.id}">${k.kode_kelas}</option>`
-      ).join('');
-
+      selK.innerHTML = state.kelas.map(k => `<option value="${k.id}">${k.kode_kelas}</option>`).join('');
       const dk = state.kelas.find(k => k.kode_kelas === '12-DKV');
       if (dk) selK.value = dk.id;
 
@@ -532,14 +684,11 @@
         sbFetch(`penugasan_mapel?periode_id=eq.${periodeId}&kelas_id=eq.${kelasId}&select=id,master_mapel(kode_mapel,nama_mapel)`)
       ]);
 
-      state.siswa = (anggota || [])
-        .map(a => a.master_peserta)
-        .filter(Boolean)
+      state.siswa = (anggota || []).map(a => a.master_peserta).filter(Boolean)
         .sort((a, b) => String(a.nis).localeCompare(String(b.nis)));
-
       state.penugasan = penugasan || [];
-      const selM = document.getElementById('selMapel');
-      selM.innerHTML = state.penugasan.map(p =>
+
+      document.getElementById('selMapel').innerHTML = state.penugasan.map(p =>
         `<option value="${p.id}">${p.master_mapel?.kode_mapel || ''} - ${p.master_mapel?.nama_mapel || ''}</option>`
       ).join('');
 
@@ -556,42 +705,29 @@
       setMsg('msgNilai', '');
       if (!penugasanId) return;
 
-      const cpList = await sbFetch(
-        `daftar_penilaian?penugasan_mapel_id=eq.${penugasanId}&aspek=eq.${aspek}&order=id.asc`
-      );
+      const cpList = await sbFetch(`daftar_penilaian?penugasan_mapel_id=eq.${penugasanId}&aspek=eq.${aspek}&order=id.asc`);
       state.cpList = cpList || [];
 
       const cpIds = state.cpList.map(c => c.id);
-      let nilaiRows = [];
-      if (cpIds.length) {
-        nilaiRows = await sbFetch(`nilai_siswa?penilaian_id=in.(${cpIds.join(',')})`);
-      }
+      const nilaiRows = cpIds.length ? await sbFetch(`nilai_siswa?penilaian_id=in.(${cpIds.join(',')})`) : [];
       state.nilaiMap = {};
-      (nilaiRows || []).forEach(r => {
-        state.nilaiMap[`${r.penilaian_id}_${r.peserta_id}`] = r.nilai_asli;
-      });
-
+      (nilaiRows || []).forEach(r => { state.nilaiMap[`${r.penilaian_id}_${r.peserta_id}`] = r.nilai_asli; });
       renderNilaiMatrix();
     }
 
     function renderNilaiMatrix() {
       const thead = document.getElementById('theadNilai');
       const tbody = document.getElementById('tbodyNilai');
-
       thead.innerHTML = `<tr>
-        <th>NIS</th>
-        <th>Nama Siswa</th>
+        <th>NIS</th><th>Nama Siswa</th>
         ${state.cpList.map(c => `<th>${c.kode_cp || 'CP'}<br><small style="font-weight:400;color:#94a3b8;">${getCpTitle(c)}</small></th>`).join('')}
         <th>Rata-rata</th>
       </tr>`;
-
       tbody.innerHTML = state.siswa.map(s => {
-        const vals = state.cpList.map(c => state.nilaiMap[`${c.id}_${s.id}`]);
-        const nums = vals.map(Number).filter(n => !Number.isNaN(n) && n !== null);
+        const nums = state.cpList.map(c => state.nilaiMap[`${c.id}_${s.id}`]).map(Number).filter(n => !Number.isNaN(n));
         const avg = nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2) : '-';
         return `<tr>
-          <td>${s.nis}</td>
-          <td>${s.nama_lengkap}</td>
+          <td>${s.nis}</td><td>${s.nama_lengkap}</td>
           ${state.cpList.map(c => {
             const v = state.nilaiMap[`${c.id}_${s.id}`];
             return `<td><input type="number" min="0" max="100" step="0.01" data-cp="${c.id}" data-siswa="${s.id}" value="${v ?? ''}" oninput="recalcRow(this)" /></td>`;
@@ -603,14 +739,8 @@
 
     function recalcRow(inp) {
       const tr = inp.closest('tr');
-      const nums = [...tr.querySelectorAll('input[type="number"]')]
-        .map(i => i.value.trim())
-        .filter(v => v !== '')
-        .map(Number)
-        .filter(n => !Number.isNaN(n));
-      tr.querySelector('.avg-cell').textContent = nums.length
-        ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2)
-        : '-';
+      const nums = [...tr.querySelectorAll('input[type="number"]')].map(i => i.value.trim()).filter(v => v !== '').map(Number).filter(n => !Number.isNaN(n));
+      tr.querySelector('.avg-cell').textContent = nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2) : '-';
     }
 
     async function tambahCP() {
@@ -622,7 +752,6 @@
 
       const candidates = [state.cpTitleCol, 'nama_cp', 'deskripsi_cp', 'deskripsi', 'materi', 'judul_cp'];
       const tried = new Set();
-
       for (const col of candidates) {
         if (tried.has(col)) continue;
         tried.add(col);
@@ -630,13 +759,7 @@
           await sbFetch('daftar_penilaian', {
             method: 'POST',
             headers: { Prefer: 'return=representation' },
-            body: JSON.stringify({
-              penugasan_mapel_id: penugasanId,
-              aspek,
-              jenis: 'CP',
-              kode_cp: kode,
-              [col]: judul
-            })
+            body: JSON.stringify({ penugasan_mapel_id: penugasanId, aspek, jenis: 'CP', kode_cp: kode, [col]: judul })
           });
           state.cpTitleCol = col;
           localStorage.setItem('cp_title_col', col);
@@ -646,32 +769,22 @@
           await loadNilaiMatrix();
           return;
         } catch (e) {
-          if (!String(e.message).includes('PGRST204')) {
-            return setMsg('msgNilai', `Gagal tambah CP: ${e.message}`, true);
-          }
+          if (!String(e.message).includes('PGRST204')) return setMsg('msgNilai', `Gagal tambah CP: ${e.message}`, true);
         }
       }
-      setMsg('msgNilai', 'Gagal tambah CP: tidak ada kolom judul CP yang cocok di daftar_penilaian.', true);
+      setMsg('msgNilai', 'Gagal tambah CP: kolom judul CP tidak cocok.', true);
     }
 
     async function simpanSemuaNilai() {
-      const inputs = [...document.querySelectorAll('#tbodyNilai input[type="number"]')];
       const payload = [];
-      for (const inp of inputs) {
+      for (const inp of document.querySelectorAll('#tbodyNilai input[type="number"]')) {
         const raw = inp.value.trim();
         if (raw === '') continue;
         const num = Number(raw);
-        if (Number.isNaN(num) || num < 0 || num > 100) {
-          return setMsg('msgNilai', `Nilai di luar 0–100 terdeteksi: "${raw}"`, true);
-        }
-        payload.push({
-          penilaian_id: Number(inp.dataset.cp),
-          peserta_id: Number(inp.dataset.siswa),
-          nilai_asli: num
-        });
+        if (Number.isNaN(num) || num < 0 || num > 100) return setMsg('msgNilai', `Nilai di luar 0–100: "${raw}"`, true);
+        payload.push({ penilaian_id: Number(inp.dataset.cp), peserta_id: Number(inp.dataset.siswa), nilai_asli: num });
       }
       if (!payload.length) return setMsg('msgNilai', 'Tidak ada nilai untuk disimpan.', true);
-
       try {
         await sbFetch('nilai_siswa?on_conflict=penilaian_id,peserta_id', {
           method: 'POST',
@@ -693,26 +806,21 @@
         sbFetch(`sikap_siswa?periode_id=eq.${periodeId}&aspek=eq.SOSIAL`),
         sbFetch(`catatan_wali_kelas?periode_id=eq.${periodeId}`)
       ]);
-
       const mAbs = Object.fromEntries((abs || []).map(r => [r.peserta_id, r]));
       const mSp = Object.fromEntries((sikapSp || []).map(r => [r.peserta_id, r]));
       const mSo = Object.fromEntries((sikapSo || []).map(r => [r.peserta_id, r]));
       const mCat = Object.fromEntries((cat || []).map(r => [r.peserta_id, r]));
 
       document.getElementById('tbodyPendukung').innerHTML = state.siswa.map(s => {
-        const a = mAbs[s.id] || {};
-        const sp = mSp[s.id] || {};
-        const so = mSo[s.id] || {};
-        const c = mCat[s.id] || {};
+        const a = mAbs[s.id] || {}, sp = mSp[s.id] || {}, so = mSo[s.id] || {}, c = mCat[s.id] || {};
         return `<tr data-siswa="${s.id}">
-          <td>${s.nis}</td>
-          <td>${s.nama_lengkap}</td>
+          <td>${s.nis}</td><td>${s.nama_lengkap}</td>
           <td><input type="number" min="0" class="p-sakit" value="${a.sakit ?? 0}" /></td>
           <td><input type="number" min="0" class="p-izin" value="${a.izin ?? 0}" /></td>
           <td><input type="number" min="0" class="p-alpha" value="${a.alpha ?? 0}" /></td>
-          <td><input class="p-sp-pred" value="${sp.predikat ?? 'B'}" style="width:65px;" /></td>
+          <td><input class="p-sp-pred" value="${sp.predikat ?? 'Baik'}" style="width:75px;" /></td>
           <td><input class="p-sp-desc" value="${sp.deskripsi ?? ''}" style="width:160px;" /></td>
-          <td><input class="p-so-pred" value="${so.predikat ?? 'B'}" style="width:65px;" /></td>
+          <td><input class="p-so-pred" value="${so.predikat ?? 'Baik'}" style="width:75px;" /></td>
           <td><input class="p-so-desc" value="${so.deskripsi ?? ''}" style="width:160px;" /></td>
           <td><input class="p-cat" value="${c.catatan ?? ''}" style="width:200px;" /></td>
           <td><input class="p-kep" value="${c.keputusan ?? ''}" style="width:140px;" /></td>
@@ -722,28 +830,16 @@
 
     async function simpanPendukung() {
       const periodeId = Number(document.getElementById('selPeriode').value);
-      const rows = [...document.querySelectorAll('#tbodyPendukung tr')];
       const absPayload = [], sikapPayload = [], catPayload = [];
-
-      rows.forEach(tr => {
+      for (const tr of document.querySelectorAll('#tbodyPendukung tr')) {
         const sid = Number(tr.dataset.siswa);
-        absPayload.push({
-          periode_id: periodeId, peserta_id: sid,
-          sakit: Number(tr.querySelector('.p-sakit').value || 0),
-          izin: Number(tr.querySelector('.p-izin').value || 0),
-          alpha: Number(tr.querySelector('.p-alpha').value || 0)
-        });
+        absPayload.push({ periode_id: periodeId, peserta_id: sid, sakit: Number(tr.querySelector('.p-sakit').value || 0), izin: Number(tr.querySelector('.p-izin').value || 0), alpha: Number(tr.querySelector('.p-alpha').value || 0) });
         sikapPayload.push(
           { periode_id: periodeId, peserta_id: sid, aspek: 'SPIRITUAL', predikat: tr.querySelector('.p-sp-pred').value.trim(), deskripsi: tr.querySelector('.p-sp-desc').value.trim() },
           { periode_id: periodeId, peserta_id: sid, aspek: 'SOSIAL', predikat: tr.querySelector('.p-so-pred').value.trim(), deskripsi: tr.querySelector('.p-so-desc').value.trim() }
         );
-        catPayload.push({
-          periode_id: periodeId, peserta_id: sid,
-          catatan: tr.querySelector('.p-cat').value.trim(),
-          keputusan: tr.querySelector('.p-kep').value.trim()
-        });
-      });
-
+        catPayload.push({ periode_id: periodeId, peserta_id: sid, catatan: tr.querySelector('.p-cat').value.trim(), keputusan: tr.querySelector('.p-kep').value.trim() });
+      }
       try {
         await Promise.all([
           sbFetch('rekap_absensi?on_conflict=periode_id,peserta_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(absPayload) }),
@@ -761,64 +857,45 @@
       const rows = await sbFetch(`v_leger_rapor?periode_id=eq.${periodeId}&order=nis.asc,urutan_tampil.asc`);
       state.raporRows = rows || [];
       document.getElementById('tbodyLeger').innerHTML = state.raporRows.map(r => `<tr>
-        <td>${r.nis}</td>
-        <td>${r.nama_lengkap}</td>
-        <td>${r.nama_mapel || r.kode_mapel}</td>
+        <td>${r.nis}</td><td>${r.nama_lengkap}</td><td>${r.nama_mapel || r.kode_mapel}</td>
         <td>${fmtNilai(r.kkm ?? 80)}</td>
-        <td>${fmtNilai(r.nilai_pengetahuan)}</td>
-        <td>${r.predikat_pengetahuan || '-'}</td>
-        <td>${fmtNilai(r.nilai_keterampilan)}</td>
-        <td>${r.predikat_keterampilan || '-'}</td>
-        <td>${r.sakit ?? 0}/${r.izin ?? 0}/${r.alpha ?? 0}</td>
-        <td>${r.catatan_wali_kelas || '-'}</td>
+        <td>${fmtNilai(r.nilai_pengetahuan)}</td><td>${r.predikat_pengetahuan || '-'}</td>
+        <td>${fmtNilai(r.nilai_keterampilan)}</td><td>${r.predikat_keterampilan || '-'}</td>
+        <td>${r.sakit ?? 0}/${r.izin ?? 0}/${r.alpha ?? 0}</td><td>${r.catatan_wali_kelas || '-'}</td>
       </tr>`).join('');
     }
 
     function fmtNilai(v) {
       if (v === null || v === undefined || v === '') return '-';
       const n = Number(v);
-      return Number.isNaN(n) ? '-' : n.toFixed(2);
+      return Number.isNaN(n) ? '-' : (Number.isInteger(n) ? String(n) : n.toFixed(2));
     }
 
-    function buildRedaksiCp(r) {
-      const direct = r.deskripsi_cp || r.redaksi_cp || r.deskripsi_pengetahuan || r.deskripsi || '';
+    function predCls(p) { return String(p || '').trim().toUpperCase() === 'D' ? 'pred-d' : ''; }
+
+    function buildDesc(r, aspect) {
+      const direct = aspect === 'P'
+        ? (r.deskripsi_pengetahuan || r.deskripsi_cp || r.redaksi_cp || '')
+        : (r.deskripsi_keterampilan || r.deskripsi_cp || '');
       if (direct) return direct;
       const kkm = Number(r.kkm ?? 80);
-      const np = Number(r.nilai_pengetahuan);
-      const nk = Number(r.nilai_keterampilan);
-      const parts = [];
-      if (!Number.isNaN(np)) {
-        parts.push(np >= kkm
-          ? `Pengetahuan tuntas (${np.toFixed(2)}) dengan predikat ${r.predikat_pengetahuan || '-'}`
-          : `Pengetahuan perlu bimbingan/remedial (${np.toFixed(2)} < KKM ${kkm})`);
-      }
-      if (!Number.isNaN(nk)) {
-        parts.push(nk >= kkm
-          ? `keterampilan tuntas (${nk.toFixed(2)})`
-          : `keterampilan perlu penguatan (${nk.toFixed(2)} < KKM ${kkm})`);
-      }
-      return parts.length ? parts.join('; ') + '.' : '-';
-    }
-
-    function resolveKeputusan(first, kelasKode, isGenap) {
-      const mode = document.getElementById('raporKeputusanMode').value;
-      if (mode === 'LULUS') return 'LULUS dari satuan pendidikan (Kelas XII).';
-      if (mode === 'TIDAK_LULUS') return 'TIDAK LULUS / ditunda kelulusannya (Kelas XII).';
-      if (mode === 'NAIK') return 'NAIK ke jenjang/kelas berikutnya.';
-      if (mode === 'TIDAK_NAIK') return 'TIDAK NAIK / mengulang di kelas yang sama.';
-      if (first.keputusan_wali_kelas) return first.keputusan_wali_kelas;
-      if (!isGenap) return 'Evaluasi tengah tahun berjalan (Keputusan akhir ditetapkan pada Semester Genap).';
-      return kelasKode.startsWith('12') ? 'Menunggu penetapan kelulusan (Kelas XII).' : 'Menunggu penetapan kenaikan kelas.';
+      const val = Number(aspect === 'P' ? r.nilai_pengetahuan : r.nilai_keterampilan);
+      if (Number.isNaN(val)) return '';
+      return val >= kkm
+        ? `Peserta didik tuntas mencapai kompetensi (nilai ${val.toFixed(2)}).`
+        : `Peserta didik perlu bimbingan/remedial di bawah KKM ${kkm}.`;
     }
 
     async function loadRaporData() {
       const periodeId = document.getElementById('selPeriode').value;
       if (!periodeId || !state.key) return;
-
       const sel = document.getElementById('raporSiswa');
       const prev = sel.value;
       sel.innerHTML = state.siswa.map(s => `<option value="${s.nis}">${s.nis} - ${s.nama_lengkap}</option>`).join('');
       if (prev) sel.value = prev;
+
+      const pObj = state.periode.find(p => String(p.id) === String(periodeId));
+      document.getElementById('chkTampilKepsek').checked = Number(pObj?.semester) === 2;
 
       const rows = await sbFetch(`v_leger_rapor?periode_id=eq.${periodeId}&order=nis.asc,urutan_tampil.asc`);
       state.raporRows = rows || [];
@@ -829,56 +906,68 @@
       const nis = document.getElementById('raporSiswa').value;
       const rows = state.raporRows.filter(r => String(r.nis) === String(nis));
       const first = rows[0] || {};
-
       const pObj = state.periode.find(p => String(p.id) === String(document.getElementById('selPeriode').value));
-      const isGenap = Number(pObj?.semester) === 2;
-      if (pObj) {
-        document.getElementById('raporPeriodeLabel').textContent =
-          `Tahun Pelajaran ${pObj.tahun_pelajaran} — Semester ${isGenap ? 'Genap' : 'Ganjil'}`;
-      }
+      const smt = Number(pObj?.semester) || 1;
+      const kelasKode = first.kode_kelas || 'XII-DKV';
+      const kkm = Number(first.kkm ?? 80);
 
-      const kelasKode = first.kode_kelas || document.getElementById('selKelas').selectedOptions[0]?.textContent || '12-DKV';
       document.getElementById('rNama').textContent = first.nama_lengkap || '-';
       document.getElementById('rNis').textContent = nis || '-';
       document.getElementById('rKelas').textContent = kelasKode;
-      document.getElementById('rKkm').textContent = fmtNilai(first.kkm ?? 80);
+      document.getElementById('rSemester').textContent = smt === 2 ? '2 (Genap)' : '1 (Satu)';
+      document.getElementById('rTahun').textContent = pObj?.tahun_pelajaran || '2026-2027';
+      document.getElementById('rKkm').textContent = kkm;
+      document.getElementById('rKkmLeg').textContent = kkm;
 
-      document.getElementById('rMapelBody').innerHTML = rows.length ? rows.map((r, i) => `<tr>
-        <td style="text-align:center;">${i + 1}</td>
-        <td>${r.nama_mapel || r.kode_mapel}</td>
-        <td style="text-align:center;">${fmtNilai(r.kkm ?? 80)}</td>
-        <td style="text-align:center;">${fmtNilai(r.nilai_pengetahuan)}</td>
-        <td style="text-align:center;">${r.predikat_pengetahuan || '-'}</td>
-        <td style="text-align:center;">${fmtNilai(r.nilai_keterampilan)}</td>
-        <td style="text-align:center;">${r.predikat_keterampilan || '-'}</td>
-        <td>${buildRedaksiCp(r)}</td>
-      </tr>`).join('') : `<tr><td colspan="8" style="text-align:center;">Belum ada data leger untuk siswa ini.</td></tr>`;
+      document.getElementById('rSpPred').textContent = first.sikap_spiritual_predikat || 'Baik';
+      document.getElementById('rSpDesc').textContent = first.sikap_spiritual_deskripsi || '-';
+      document.getElementById('rSoPred').textContent = first.sikap_sosial_predikat || 'Baik';
+      document.getElementById('rSoDesc').textContent = first.sikap_sosial_deskripsi || '-';
+
+      const body = document.getElementById('rMapelBody');
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="8" style="text-align:center;">Belum ada data leger.</td></tr>`;
+      } else {
+        let html = '<tr class="group-row"><td colspan="8">Muatan Pelajaran</td></tr>';
+        html += rows.map((r, i) => `<tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td>${r.nama_mapel || r.kode_mapel}</td>
+          <td style="text-align:center;">${fmtNilai(r.nilai_pengetahuan)}</td>
+          <td style="text-align:center;" class="${predCls(r.predikat_pengetahuan)}">${r.predikat_pengetahuan || '-'}</td>
+          <td>${buildDesc(r, 'P')}</td>
+          <td style="text-align:center;">${fmtNilai(r.nilai_keterampilan)}</td>
+          <td style="text-align:center;" class="${predCls(r.predikat_keterampilan)}">${r.predikat_keterampilan || '-'}</td>
+          <td>${buildDesc(r, 'K')}</td>
+        </tr>`).join('');
+        body.innerHTML = html;
+      }
 
       document.getElementById('rSakit').textContent = first.sakit ?? 0;
       document.getElementById('rIzin').textContent = first.izin ?? 0;
       document.getElementById('rAlpha').textContent = first.alpha ?? 0;
-
-      const spPred = first.sikap_spiritual_predikat || '-';
-      const spDesc = first.sikap_spiritual_deskripsi || '';
-      const soPred = first.sikap_sosial_predikat || '-';
-      const soDesc = first.sikap_sosial_deskripsi || '';
-      document.getElementById('rSikapSp').innerHTML = `<strong>${spPred}</strong>${spDesc ? `<br><small>${spDesc}</small>` : ''}`;
-      document.getElementById('rSikapSo').innerHTML = `<strong>${soPred}</strong>${soDesc ? `<br><small>${soDesc}</small>` : ''}`;
-
       document.getElementById('rCatatan').textContent = first.catatan_wali_kelas || '-';
-      document.getElementById('rKeputusan').textContent = resolveKeputusan(first, kelasKode, isGenap);
 
-      // Tanda tangan: Ganjil (2 kolom: Ortu & Walas), Genap (3 kolom: Kepsek, Ortu, Walas)
-      const kepsekEl = document.getElementById('rTtdKepsek');
-      const kepsekInputWrap = document.getElementById('wrapKepsekInput');
-      const ttdGrid = document.getElementById('rTtdGrid');
-      kepsekEl.classList.toggle('hidden', !isGenap);
-      kepsekInputWrap.classList.toggle('hidden', !isGenap);
-      ttdGrid.classList.toggle('three-cols', isGenap);
+      const showKep = document.getElementById('chkTampilKeputusan').checked;
+      document.getElementById('rKeputusanWrap').classList.toggle('hidden', !showKep);
 
-      document.getElementById('rTanggalLabel').textContent = document.getElementById('raporTanggal').value || '-';
-      document.getElementById('rKepsekNama').textContent = document.getElementById('raporKepsek').value || '-';
+      const mode = document.getElementById('raporKeputusanStatus').value;
+      const isKelas12 = /^12|XII/i.test(kelasKode);
+      let kepText = first.keputusan_wali_kelas || (isKelas12 ? 'Menunggu penetapan kelulusan (Kelas XII)' : 'Menunggu penetapan kenaikan kelas');
+      if (mode === 'LULUS') kepText = 'LULUS dari satuan pendidikan (SMK Endang Darma Ayu).';
+      if (mode === 'TIDAK_LULUS') kepText = 'TIDAK LULUS / ditunda kelulusannya.';
+      if (mode === 'NAIK') kepText = 'NAIK ke kelas berikutnya.';
+      if (mode === 'TIDAK_NAIK') kepText = 'TIDAK NAIK / mengulang di kelas yang sama.';
+      document.getElementById('rKeputusan').textContent = kepText;
+
+      const showKepsek = document.getElementById('chkTampilKepsek').checked;
+      document.getElementById('rTtdKepsek').classList.toggle('hidden', !showKepsek);
+      document.getElementById('rTtdGrid').classList.toggle('three-cols', showKepsek);
+
+      document.getElementById('secBWrap').classList.toggle('page-break', document.getElementById('chkPageBreakB').checked);
+      document.getElementById('rTanggal').textContent = document.getElementById('raporTanggal').value || '-';
       document.getElementById('rWalasNama').textContent = document.getElementById('raporWalas').value || '-';
+      document.getElementById('rKepsekNama').textContent = document.getElementById('raporKepsek').value || '-';
+      document.getElementById('rFooterMeta').textContent = `${nis || ''} | Kelas: ${kelasKode} | Semester: ${smt}`;
     }
 
     initApp().catch(err => {
