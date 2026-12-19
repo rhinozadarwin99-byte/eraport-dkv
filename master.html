@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Master Data &amp; Import CSV — ERAPORTUNO</title>
+  <title>Master Data &amp; Rekap — ERAPORTUNO</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -47,7 +47,7 @@
       font-size: 13px;
       font-weight: 600;
     }
-    .container { max-width: 1200px; margin: 18px auto; padding: 0 16px; }
+    .container { max-width: 1260px; margin: 18px auto; padding: 0 16px; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -57,7 +57,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
     }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
@@ -97,6 +97,15 @@
       white-space: nowrap;
     }
     th { background: var(--panel-2); position: sticky; top: 0; }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #34d399;
+    }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.65);
       display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
@@ -110,11 +119,12 @@
 <body>
   <header>
     <div>
-      <h1>Master Data &amp; Import CSV</h1>
-      <div class="sub">ERAPORTUNO — Form Terpisah (Guru, Mapel, Peserta &amp; Anggota Kelas)</div>
+      <h1>Master Data, Penugasan &amp; Rekap</h1>
+      <div class="sub">ERAPORTUNO — Guru, Mapel, Peserta, Kelas, Penugasan &amp; Daftar Live</div>
     </div>
     <div class="header-actions">
       <a class="btn-link" href="./index.html">&larr; Kembali ke E-Rapot</a>
+      <button class="secondary" onclick="refreshAll()">Refresh Data</button>
       <button class="secondary" onclick="openApiModal()">Pengaturan API</button>
     </div>
   </header>
@@ -123,8 +133,10 @@
     <div class="tabs">
       <button id="btnGuru" class="active" onclick="switchMaster('guru')">1. Master Guru</button>
       <button id="btnMapel" onclick="switchMaster('mapel')">2. Master Mapel</button>
-      <button id="btnPeserta" onclick="switchMaster('peserta')">3. Master Peserta (Siswa)</button>
-      <button id="btnAnggota" onclick="switchMaster('anggota')">4. Anggota Kelas</button>
+      <button id="btnKelas" onclick="switchMaster('kelas')">3. Master Kelas &amp; Wali</button>
+      <button id="btnPeserta" onclick="switchMaster('peserta')">4. Peserta &amp; Kelas</button>
+      <button id="btnPenugasan" onclick="switchMaster('penugasan')">5. Penugasan Mapel</button>
+      <button id="btnRekap" onclick="switchMaster('rekap')">6. Daftar &amp; Rekap Live</button>
     </div>
 
     <!-- 1. MASTER GURU -->
@@ -132,8 +144,17 @@
       <h3 style="margin-top:0;">Input Manual Master Guru</h3>
       <div class="grid">
         <div><label>NIP / NUPTK</label><input id="gNip" placeholder="19850101..." /></div>
-        <div><label>Nama Lengkap</label><input id="gNama" placeholder="Nama Guru, S.Pd" /></div>
-        <div><label>Status / Keterangan</label><input id="gKet" placeholder="Guru Mapel / Wali Kelas" /></div>
+        <div><label>Nama Lengkap</label><input id="gNama" placeholder="Puad Hasyim, S.Pd" /></div>
+        <div>
+          <label>Jenis / Keterangan Guru</label>
+          <select id="gJenis">
+            <option value="Pengampu">Guru Pengampu</option>
+            <option value="Kejuruan">Guru Kejuruan (Produktif)</option>
+            <option value="Umum">Guru Umum (Normatif/Adaptif)</option>
+            <option value="Wali Kelas">Wali Kelas</option>
+          </select>
+        </div>
+        <div><label>Catatan Tambahan</label><input id="gKet" placeholder="Opsional" /></div>
       </div>
       <div class="toolbar" style="margin-top:10px;">
         <button onclick="saveGuruManual()">Simpan Guru</button>
@@ -153,8 +174,8 @@
     <section class="card hidden" id="secMapel">
       <h3 style="margin-top:0;">Input Manual Master Mapel</h3>
       <div class="grid">
-        <div><label>Kode Mapel</label><input id="mKode" placeholder="FOTO / BIND / PA" /></div>
-        <div><label>Nama Mapel</label><input id="mNama" placeholder="Fotografi" /></div>
+        <div><label>Kode Mapel</label><input id="mKode" placeholder="IML / FOTO / BIND" /></div>
+        <div><label>Nama Mapel</label><input id="mNama" placeholder="Instalasi Motor Listrik" /></div>
         <div><label>KKM</label><input id="mKkm" type="number" value="80" /></div>
         <div><label>Urutan Tampil</label><input id="mUrutan" type="number" value="1" /></div>
       </div>
@@ -172,48 +193,98 @@
       <div class="table-wrap"><table id="tblMapel"></table></div>
     </section>
 
-    <!-- 3. MASTER PESERTA -->
-    <section class="card hidden" id="secPeserta">
-      <h3 style="margin-top:0;">Input Manual Master Peserta (Siswa)</h3>
+    <!-- 3. MASTER KELAS & WALI KELAS -->
+    <section class="card hidden" id="secKelas">
+      <h3 style="margin-top:0;">Tambah / Update Master Kelas &amp; Wali Kelas</h3>
       <div class="grid">
-        <div><label>NIS</label><input id="sNis" placeholder="242510017" /></div>
-        <div><label>NISN</label><input id="sNisn" placeholder="008..." /></div>
-        <div><label>Nama Lengkap</label><input id="sNama" placeholder="Nama Siswa" /></div>
-        <div><label>JK (L/P)</label><select id="sJk"><option value="L">L</option><option value="P">P</option></select></div>
+        <div><label>Kode Kelas</label><input id="kKode" placeholder="12-DKV / XII-DKV" /></div>
+        <div><label>Jurusan / Konsentrasi</label><input id="kJurusan" placeholder="Desain Komunikasi Visual" /></div>
+        <div>
+          <label>Tingkat</label>
+          <select id="kTingkat">
+            <option value="X">X</option>
+            <option value="XI">XI</option>
+            <option value="XII" selected>XII</option>
+          </select>
+        </div>
+        <div><label>Wali Kelas</label><select id="kWalas"></select></div>
       </div>
       <div class="toolbar" style="margin-top:10px;">
-        <button onclick="savePesertaManual()">Simpan Peserta</button>
-        <button class="secondary" onclick="downloadTemplate('peserta')">Download Template CSV</button>
+        <button onclick="saveKelasManual()">Simpan Kelas &amp; Wali Kelas</button>
+        <button class="secondary" onclick="downloadTemplate('kelas')">Download Template CSV</button>
       </div>
       <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
-      <h4 style="margin:0 0 8px;">Import CSV Master Peserta</h4>
+      <h4 style="margin:0 0 8px;">Import CSV Master Kelas</h4>
+      <div class="toolbar">
+        <input type="file" id="fileKelas" accept=".csv,text/csv" onchange="previewCsv('kelas', this.files[0])" style="max-width:340px;" />
+        <button onclick="importCsv('kelas')">Import ke Supabase</button>
+      </div>
+      <div id="msgKelas" class="msg"></div>
+      <div class="table-wrap"><table id="tblKelas"></table></div>
+    </section>
+
+    <!-- 4. PESERTA & KELAS -->
+    <section class="card hidden" id="secPeserta">
+      <h3 style="margin-top:0;">Input Manual Peserta Didik &amp; Assign Kelas</h3>
+      <div class="grid">
+        <div><label>NIS</label><input id="sNis" placeholder="252610002" /></div>
+        <div><label>NISN</label><input id="sNisn" placeholder="008..." /></div>
+        <div><label>Nama Lengkap</label><input id="sNama" placeholder="KHUSNUL AINUR ILHAM" /></div>
+        <div><label>Kelas (Otomatis Masuk Anggota Kelas)</label><select id="sKelas"></select></div>
+      </div>
+      <div class="toolbar" style="margin-top:10px;">
+        <button onclick="savePesertaManual()">Simpan Peserta &amp; Masuk Kelas</button>
+        <button class="secondary" onclick="downloadTemplate('peserta')">Download Template CSV</button>
+        <button class="secondary" onclick="downloadTemplate('anggota')">Template CSV Anggota Kelas</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
+      <h4 style="margin:0 0 8px;">Import CSV Peserta (opsional kolom <code>kode_kelas</code>)</h4>
       <div class="toolbar">
         <input type="file" id="filePeserta" accept=".csv,text/csv" onchange="previewCsv('peserta', this.files[0])" style="max-width:340px;" />
-        <button onclick="importCsv('peserta')">Import ke Supabase</button>
+        <button onclick="importCsv('peserta')">Import Peserta ke Supabase</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
+      <h4 style="margin:0 0 8px;">Import CSV Anggota Kelas (<code>nis,kode_kelas</code>)</h4>
+      <div class="toolbar">
+        <input type="file" id="fileAnggota" accept=".csv,text/csv" onchange="previewCsv('anggota', this.files[0])" style="max-width:340px;" />
+        <button onclick="importCsv('anggota')">Import Anggota Kelas</button>
       </div>
       <div id="msgPeserta" class="msg"></div>
+      <div id="msgAnggota" class="msg"></div>
       <div class="table-wrap"><table id="tblPeserta"></table></div>
     </section>
 
-    <!-- 4. ANGGOTA KELAS -->
-    <section class="card hidden" id="secAnggota">
-      <h3 style="margin-top:0;">Assign Anggota Kelas (CSV pakai kolom: <code>nis,kode_kelas</code>)</h3>
+    <!-- 5. PENUGASAN MAPEL -->
+    <section class="card hidden" id="secPenugasan">
+      <h3 style="margin-top:0;">Assign Penugasan Mapel (Guru Pengampu per Kelas &amp; Periode)</h3>
       <div class="grid">
-        <div><label>Kelas</label><select id="aKelas"></select></div>
-        <div><label>NIS Siswa</label><input id="aNis" placeholder="242510017" /></div>
+        <div><label>Periode</label><select id="pPeriode"></select></div>
+        <div><label>Kelas</label><select id="pKelas"></select></div>
+        <div><label>Mapel</label><select id="pMapel"></select></div>
+        <div><label>Guru Pengampu</label><select id="pGuru"></select></div>
       </div>
       <div class="toolbar" style="margin-top:10px;">
-        <button onclick="saveAnggotaManual()">Masukkan ke Kelas</button>
-        <button class="secondary" onclick="downloadTemplate('anggota')">Download Template CSV</button>
+        <button onclick="savePenugasanManual()">Simpan Penugasan Mapel</button>
       </div>
-      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
-      <h4 style="margin:0 0 8px;">Import CSV Anggota Kelas</h4>
+      <div id="msgPenugasan" class="msg"></div>
+      <div class="table-wrap"><table id="tblPenugasan"></table></div>
+    </section>
+
+    <!-- 6. REKAP LIVE -->
+    <section class="card hidden" id="secRekap">
       <div class="toolbar">
-        <input type="file" id="fileAnggota" accept=".csv,text/csv" onchange="previewCsv('anggota', this.files[0])" style="max-width:340px;" />
-        <button onclick="importCsv('anggota')">Import ke Supabase</button>
+        <button class="secondary" onclick="renderRekap()">Refresh Semua Daftar</button>
+        <input id="cariRekap" placeholder="Filter nama / NIS / mapel / kelas..." oninput="renderRekap()" style="max-width:300px;" />
       </div>
-      <div id="msgAnggota" class="msg"></div>
-      <div class="table-wrap"><table id="tblAnggota"></table></div>
+
+      <h3 style="margin:8px 0;">Daftar Guru &amp; Keterangan / Wali Kelas</h3>
+      <div class="table-wrap" style="margin-bottom:16px;"><table id="rekapGuru"></table></div>
+
+      <h3 style="margin:8px 0;">Daftar Siswa, Kelas &amp; Jurusan</h3>
+      <div class="table-wrap" style="margin-bottom:16px;"><table id="rekapSiswa"></table></div>
+
+      <h3 style="margin:8px 0;">Daftar Mapel &amp; Guru Pengampu</h3>
+      <div class="table-wrap"><table id="rekapMapel"></table></div>
     </section>
   </div>
 
@@ -241,8 +312,14 @@
     const state = {
       url: localStorage.getItem('sb_url') || DEFAULT_URL,
       key: localStorage.getItem('sb_key') || '',
+      periode: [],
+      guru: [],
+      mapel: [],
       kelas: [],
-      parsed: { guru: [], mapel: [], peserta: [], anggota: [] }
+      peserta: [],
+      anggota: [],
+      penugasan: [],
+      parsed: { guru: [], mapel: [], kelas: [], peserta: [], anggota: [] }
     };
 
     function openApiModal() {
@@ -257,7 +334,7 @@
       localStorage.setItem('sb_url', state.url);
       localStorage.setItem('sb_key', state.key);
       closeApiModal();
-      await loadKelas();
+      await refreshAll();
     }
 
     async function sbFetch(path, opts = {}) {
@@ -277,8 +354,9 @@
     }
 
     function setMsg(kind, text, isErr = false) {
-      const map = { guru: 'msgGuru', mapel: 'msgMapel', peserta: 'msgPeserta', anggota: 'msgAnggota' };
+      const map = { guru: 'msgGuru', mapel: 'msgMapel', kelas: 'msgKelas', peserta: 'msgPeserta', anggota: 'msgAnggota', penugasan: 'msgPenugasan' };
       const el = document.getElementById(map[kind]);
+      if (!el) return;
       el.textContent = text;
       el.className = `msg ${isErr ? 'err' : 'ok'}`;
     }
@@ -287,13 +365,58 @@
       const defs = [
         ['guru', 'secGuru', 'btnGuru'],
         ['mapel', 'secMapel', 'btnMapel'],
+        ['kelas', 'secKelas', 'btnKelas'],
         ['peserta', 'secPeserta', 'btnPeserta'],
-        ['anggota', 'secAnggota', 'btnAnggota']
+        ['penugasan', 'secPenugasan', 'btnPenugasan'],
+        ['rekap', 'secRekap', 'btnRekap']
       ];
       defs.forEach(([k, sec, btn]) => {
         document.getElementById(sec).classList.toggle('hidden', k !== kind);
         document.getElementById(btn).classList.toggle('active', k === kind);
       });
+      if (kind === 'rekap') renderRekap();
+    }
+
+    async function refreshAll() {
+      if (!state.key) { openApiModal(); return; }
+      const [periode, guru, mapel, kelas, peserta, anggota, penugasan] = await Promise.all([
+        sbFetch('master_periode?order=id.desc').catch(() => []),
+        sbFetch('master_guru?order=nama_lengkap.asc').catch(() => []),
+        sbFetch('master_mapel?order=urutan_tampil.asc,kode_mapel.asc').catch(() => []),
+        sbFetch('master_kelas?order=kode_kelas.asc').catch(() => []),
+        sbFetch('master_peserta?order=nis.asc').catch(() => []),
+        sbFetch('anggota_kelas?select=kelas_id,peserta_id').catch(() => []),
+        sbFetch('penugasan_mapel?order=id.desc').catch(() => [])
+      ]);
+      state.periode = periode || [];
+      state.guru = guru || [];
+      state.mapel = mapel || [];
+      state.kelas = kelas || [];
+      state.peserta = peserta || [];
+      state.anggota = anggota || [];
+      state.penugasan = penugasan || [];
+
+      populateDropdowns();
+      renderTables();
+      renderRekap();
+    }
+
+    function populateDropdowns() {
+      const guruOpts = `<option value="">-- Pilih Guru --</option>` +
+        state.guru.map(g => `<option value="${g.id}">${g.nama_lengkap}${g.nip ? ` (${g.nip})` : ''}</option>`).join('');
+      document.getElementById('kWalas').innerHTML = guruOpts;
+      document.getElementById('pGuru').innerHTML = guruOpts;
+
+      const kelasOpts = state.kelas.map(k => `<option value="${k.id}">${k.kode_kelas}${k.jurusan ? ` - ${k.jurusan}` : ''}</option>`).join('');
+      document.getElementById('sKelas').innerHTML = `<option value="">-- Tanpa Kelas --</option>` + kelasOpts;
+      document.getElementById('pKelas').innerHTML = kelasOpts;
+
+      document.getElementById('pPeriode').innerHTML = state.periode.map(p =>
+        `<option value="${p.id}">${p.tahun_pelajaran} - Smt ${p.semester}</option>`
+      ).join('');
+      document.getElementById('pMapel').innerHTML = state.mapel.map(m =>
+        `<option value="${m.id}">${m.kode_mapel} - ${m.nama_mapel}</option>`
+      ).join('');
     }
 
     function parseCsv(text) {
@@ -301,7 +424,6 @@
       if (!clean) return [];
       const firstLine = clean.split(/\r?\n/)[0] || '';
       const delim = (firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length ? ';' : ',';
-
       const rows = [];
       let row = [], cur = '', inQuotes = false;
       for (let i = 0; i < clean.length; i++) {
@@ -318,56 +440,73 @@
       }
       if (cur.length || row.length) { row.push(cur.trim()); if (row.some(v => v !== '')) rows.push(row); }
       if (rows.length < 2) return [];
-
       const headers = rows[0].map(h => h.toLowerCase().replace(/\s+/g, '_'));
       return rows.slice(1).map(r => Object.fromEntries(headers.map((h, idx) => [h, r[idx] ?? ''])));
     }
 
-    function renderPreviewTable(kind, records) {
-      const map = { guru: 'tblGuru', mapel: 'tblMapel', peserta: 'tblPeserta', anggota: 'tblAnggota' };
-      const tbl = document.getElementById(map[kind]);
+    function renderPreviewTable(tblId, records) {
+      const tbl = document.getElementById(tblId);
       if (!records.length) { tbl.innerHTML = ''; return; }
       const cols = Object.keys(records[0]);
       tbl.innerHTML =
         `<thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>` +
-        `<tbody>${records.slice(0, 30).map(r => `<tr>${cols.map(c => `<td>${r[c] ?? ''}</td>`).join('')}</tr>`).join('')}</tbody>`;
+        `<tbody>${records.slice(0, 25).map(r => `<tr>${cols.map(c => `<td>${r[c] ?? ''}</td>`).join('')}</tr>`).join('')}</tbody>`;
     }
 
     async function previewCsv(kind, file) {
       if (!file) return;
-      const text = await file.text();
-      const records = parseCsv(text);
+      const records = parseCsv(await file.text());
       state.parsed[kind] = records;
-      renderPreviewTable(kind, records);
-      setMsg(kind, `Preview ${records.length} baris siap diimport (menampilkan maks. 30 baris).`);
+      const map = { guru: 'tblGuru', mapel: 'tblMapel', kelas: 'tblKelas', peserta: 'tblPeserta', anggota: 'tblPeserta' };
+      renderPreviewTable(map[kind], records);
+      setMsg(kind === 'anggota' ? 'anggota' : kind, `Preview ${records.length} baris siap diimport.`);
     }
 
     function downloadTemplate(kind) {
-      const templates = {
-        guru: 'nip,nama_lengkap,keterangan\n198501012010011001,"Budi Santoso, S.Pd","Guru Mapel"\n',
-        mapel: 'kode_mapel,nama_mapel,kkm,urutan_tampil\nFOTO,Fotografi,80,8\n',
-        peserta: 'nis,nisn,nama_lengkap,jk\n242510099,0081234567,"Contoh Siswa",L\n',
-        anggota: 'nis,kode_kelas\n242510099,12-DKV\n'
+      const t = {
+        guru: 'nip,nama_lengkap,jenis_guru,keterangan\n198501012010011001,"Puad Hasyim, S.Pd",Pengampu,"Guru Mapel"\n',
+        mapel: 'kode_mapel,nama_mapel,kkm,urutan_tampil\nIML,"Instalasi Motor Listrik",80,1\n',
+        kelas: 'kode_kelas,jurusan,tingkat,nip_wali_kelas\n12-DKV,"Desain Komunikasi Visual",XII,\n',
+        peserta: 'nis,nisn,nama_lengkap,kode_kelas\n252610002,0081234567,"KHUSNUL AINUR ILHAM",12-DKV\n',
+        anggota: 'nis,kode_kelas\n252610002,12-DKV\n'
       };
-      const blob = new Blob([templates[kind]], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([t[kind]], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `template_${kind}.csv`;
       a.click();
     }
 
+    async function postWithFallback(table, payload, optionalCols = []) {
+      const body = payload.map(row => {
+        const copy = { ...row };
+        optionalCols.forEach(c => delete copy[c]);
+        return copy;
+      });
+      try {
+        await sbFetch(table, { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(payload) });
+      } catch (e) {
+        if (String(e.message).includes('PGRST204') && optionalCols.length) {
+          await sbFetch(table, { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(body) });
+        } else throw e;
+      }
+    }
+
     async function saveGuruManual() {
       const nip = document.getElementById('gNip').value.trim();
       const nama = document.getElementById('gNama').value.trim();
+      const jenis = document.getElementById('gJenis').value;
       const ket = document.getElementById('gKet').value.trim();
       if (!nama) return setMsg('guru', 'Nama lengkap guru wajib diisi.', true);
       try {
-        await sbFetch('master_guru', {
-          method: 'POST',
-          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-          body: JSON.stringify([{ nip: nip || null, nama_lengkap: nama, keterangan: ket || null }])
-        });
-        setMsg('guru', `Guru "${nama}" tersimpan.`);
+        await postWithFallback('master_guru', [{
+          nip: nip || null,
+          nama_lengkap: nama,
+          jenis_guru: jenis,
+          keterangan: ket || jenis
+        }], ['jenis_guru', 'keterangan']);
+        setMsg('guru', `Guru "${nama}" (${jenis}) tersimpan.`);
+        await refreshAll();
       } catch (e) { setMsg('guru', e.message, true); }
     }
 
@@ -384,55 +523,85 @@
           body: JSON.stringify([{ kode_mapel: kode, nama_mapel: nama, kkm, urutan_tampil: urut }])
         });
         setMsg('mapel', `Mapel ${kode} - ${nama} tersimpan.`);
+        await refreshAll();
       } catch (e) { setMsg('mapel', e.message, true); }
+    }
+
+    async function saveKelasManual() {
+      const kode = document.getElementById('kKode').value.trim();
+      const jurusan = document.getElementById('kJurusan').value.trim();
+      const tingkat = document.getElementById('kTingkat').value;
+      const walasId = document.getElementById('kWalas').value ? Number(document.getElementById('kWalas').value) : null;
+      if (!kode) return setMsg('kelas', 'Kode Kelas wajib diisi.', true);
+      try {
+        await postWithFallback('master_kelas', [{
+          kode_kelas: kode,
+          jurusan: jurusan || null,
+          tingkat,
+          wali_kelas_id: walasId
+        }], ['jurusan', 'tingkat', 'wali_kelas_id']);
+        setMsg('kelas', `Kelas ${kode} tersimpan.`);
+        await refreshAll();
+      } catch (e) { setMsg('kelas', e.message, true); }
     }
 
     async function savePesertaManual() {
       const nis = document.getElementById('sNis').value.trim();
       const nisn = document.getElementById('sNisn').value.trim();
       const nama = document.getElementById('sNama').value.trim();
-      const jk = document.getElementById('sJk').value;
+      const kelasId = document.getElementById('sKelas').value ? Number(document.getElementById('sKelas').value) : null;
       if (!nis || !nama) return setMsg('peserta', 'NIS dan Nama Lengkap wajib diisi.', true);
       try {
         await sbFetch('master_peserta', {
           method: 'POST',
           headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-          body: JSON.stringify([{ nis, nisn: nisn || null, nama_lengkap: nama, jk }])
+          body: JSON.stringify([{ nis, nisn: nisn || null, nama_lengkap: nama }])
         });
-        setMsg('peserta', `Peserta ${nis} - ${nama} tersimpan.`);
+        if (kelasId) {
+          const rows = await sbFetch(`master_peserta?nis=eq.${encodeURIComponent(nis)}&select=id`);
+          if (rows?.[0]?.id) {
+            await sbFetch('anggota_kelas?on_conflict=kelas_id,peserta_id', {
+              method: 'POST',
+              headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+              body: JSON.stringify([{ kelas_id: kelasId, peserta_id: rows[0].id }])
+            });
+          }
+        }
+        setMsg('peserta', `Peserta ${nis} - ${nama} tersimpan${kelasId ? ' & masuk kelas' : ''}.`);
+        await refreshAll();
       } catch (e) { setMsg('peserta', e.message, true); }
     }
 
-    async function saveAnggotaManual() {
-      const kelasId = Number(document.getElementById('aKelas').value);
-      const nis = document.getElementById('aNis').value.trim();
-      if (!kelasId || !nis) return setMsg('anggota', 'Pilih kelas dan isi NIS.', true);
+    async function savePenugasanManual() {
+      const periodeId = Number(document.getElementById('pPeriode').value);
+      const kelasId = Number(document.getElementById('pKelas').value);
+      const mapelId = Number(document.getElementById('pMapel').value);
+      const guruId = document.getElementById('pGuru').value ? Number(document.getElementById('pGuru').value) : null;
       try {
-        const peserta = await sbFetch(`master_peserta?nis=eq.${encodeURIComponent(nis)}&select=id`);
-        if (!peserta?.length) return setMsg('anggota', `NIS ${nis} tidak ditemukan di master_peserta.`, true);
-        await sbFetch('anggota_kelas?on_conflict=kelas_id,peserta_id', {
+        await sbFetch('penugasan_mapel', {
           method: 'POST',
           headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-          body: JSON.stringify([{ kelas_id: kelasId, peserta_id: peserta[0].id }])
+          body: JSON.stringify([{ periode_id: periodeId, kelas_id: kelasId, mapel_id: mapelId, guru_id: guruId }])
         });
-        setMsg('anggota', `NIS ${nis} berhasil dimasukkan ke kelas.`);
-      } catch (e) { setMsg('anggota', e.message, true); }
+        setMsg('penugasan', 'Penugasan mapel tersimpan.');
+        await refreshAll();
+      } catch (e) { setMsg('penugasan', e.message, true); }
     }
 
     async function importCsv(kind) {
       const rows = state.parsed[kind] || [];
-      if (!rows.length) return setMsg(kind, 'Pilih file CSV dulu untuk di-preview.', true);
+      if (!rows.length) return setMsg(kind === 'anggota' ? 'anggota' : kind, 'Pilih CSV dulu.', true);
       try {
         if (kind === 'guru') {
           const payload = rows.map(r => ({
             nip: r.nip || null,
             nama_lengkap: r.nama_lengkap || r.nama || '',
-            keterangan: r.keterangan || null
+            jenis_guru: r.jenis_guru || r.keterangan || 'Pengampu',
+            keterangan: r.keterangan || r.jenis_guru || 'Pengampu'
           })).filter(x => x.nama_lengkap);
-          await sbFetch('master_guru', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(payload) });
-          return setMsg('guru', `Import selesai: ${payload.length} guru.`);
-        }
-        if (kind === 'mapel') {
+          await postWithFallback('master_guru', payload, ['jenis_guru', 'keterangan']);
+          setMsg('guru', `Import ${payload.length} guru selesai.`);
+        } else if (kind === 'mapel') {
           const payload = rows.map(r => ({
             kode_mapel: (r.kode_mapel || r.kode || '').toUpperCase(),
             nama_mapel: r.nama_mapel || r.nama || '',
@@ -440,53 +609,110 @@
             urutan_tampil: Number(r.urutan_tampil || r.urutan || 1)
           })).filter(x => x.kode_mapel && x.nama_mapel);
           await sbFetch('master_mapel', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(payload) });
-          return setMsg('mapel', `Import selesai: ${payload.length} mapel.`);
-        }
-        if (kind === 'peserta') {
+          setMsg('mapel', `Import ${payload.length} mapel selesai.`);
+        } else if (kind === 'kelas') {
+          const guruByNip = Object.fromEntries(state.guru.filter(g => g.nip).map(g => [String(g.nip), g.id]));
+          const payload = rows.map(r => ({
+            kode_kelas: r.kode_kelas || r.kode || '',
+            jurusan: r.jurusan || null,
+            tingkat: r.tingkat || 'XII',
+            wali_kelas_id: guruByNip[String(r.nip_wali_kelas || '')] || null
+          })).filter(x => x.kode_kelas);
+          await postWithFallback('master_kelas', payload, ['jurusan', 'tingkat', 'wali_kelas_id']);
+          setMsg('kelas', `Import ${payload.length} kelas selesai.`);
+        } else if (kind === 'peserta') {
           const payload = rows.map(r => ({
             nis: String(r.nis || ''),
             nisn: r.nisn ? String(r.nisn) : null,
-            nama_lengkap: r.nama_lengkap || r.nama || '',
-            jk: (r.jk || 'L').toUpperCase()
+            nama_lengkap: r.nama_lengkap || r.nama || ''
           })).filter(x => x.nis && x.nama_lengkap);
           await sbFetch('master_peserta', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(payload) });
-          return setMsg('peserta', `Import selesai: ${payload.length} peserta.`);
-        }
-        if (kind === 'anggota') {
-          await loadKelas();
-          const kelasMap = Object.fromEntries(state.kelas.map(k => [String(k.kode_kelas).toUpperCase(), k.id]));
-          const allPeserta = await sbFetch('master_peserta?select=id,nis');
-          const nisMap = Object.fromEntries((allPeserta || []).map(p => [String(p.nis), p.id]));
-          const payload = [], missing = [];
-          for (const r of rows) {
-            const kid = kelasMap[String(r.kode_kelas || '').toUpperCase()];
-            const pid = nisMap[String(r.nis || '')];
-            if (!kid || !pid) { missing.push(`${r.nis || '?'} (${r.kode_kelas || '?'})`); continue; }
-            payload.push({ kelas_id: kid, peserta_id: pid });
+          const kelasByKode = Object.fromEntries(state.kelas.map(k => [String(k.kode_kelas).toUpperCase(), k.id]));
+          const freshPeserta = await sbFetch('master_peserta?select=id,nis');
+          const idByNis = Object.fromEntries((freshPeserta || []).map(p => [String(p.nis), p.id]));
+          const ang = rows.map(r => ({ kelas_id: kelasByKode[String(r.kode_kelas || '').toUpperCase()], peserta_id: idByNis[String(r.nis || '')] })).filter(x => x.kelas_id && x.peserta_id);
+          if (ang.length) {
+            await sbFetch('anggota_kelas?on_conflict=kelas_id,peserta_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(ang) });
           }
-          if (payload.length) {
-            await sbFetch('anggota_kelas?on_conflict=kelas_id,peserta_id', {
-              method: 'POST',
-              headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-              body: JSON.stringify(payload)
-            });
-          }
-          setMsg('anggota', `Import anggota: ${payload.length} masuk.${missing.length ? `\nLewat (tidak cocok): ${missing.join(', ')}` : ''}`, missing.length > 0 && payload.length === 0);
+          setMsg('peserta', `Import ${payload.length} peserta selesai (${ang.length} masuk kelas).`);
+        } else if (kind === 'anggota') {
+          const kelasByKode = Object.fromEntries(state.kelas.map(k => [String(k.kode_kelas).toUpperCase(), k.id]));
+          const idByNis = Object.fromEntries(state.peserta.map(p => [String(p.nis), p.id]));
+          const ang = rows.map(r => ({ kelas_id: kelasByKode[String(r.kode_kelas || '').toUpperCase()], peserta_id: idByNis[String(r.nis || '')] })).filter(x => x.kelas_id && x.peserta_id);
+          await sbFetch('anggota_kelas?on_conflict=kelas_id,peserta_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(ang) });
+          setMsg('anggota', `Import ${ang.length} anggota kelas selesai.`);
         }
-      } catch (e) { setMsg(kind, `Gagal import: ${e.message}`, true); }
+        await refreshAll();
+      } catch (e) { setMsg(kind === 'anggota' ? 'anggota' : kind, `Gagal import: ${e.message}`, true); }
     }
 
-    async function loadKelas() {
-      if (!state.key) return;
-      const kelas = await sbFetch('master_kelas?order=kode_kelas.asc');
-      state.kelas = kelas || [];
-      const sel = document.getElementById('aKelas');
-      sel.innerHTML = state.kelas.map(k => `<option value="${k.id}">${k.kode_kelas}</option>`).join('');
-      const dk = state.kelas.find(k => k.kode_kelas === '12-DKV');
-      if (dk) sel.value = dk.id;
+    function renderTables() {
+      const guruMap = Object.fromEntries(state.guru.map(g => [g.id, g.nama_lengkap]));
+      document.getElementById('tblKelas').innerHTML =
+        `<thead><tr><th>Kode Kelas</th><th>Jurusan</th><th>Tingkat</th><th>Wali Kelas</th></tr></thead><tbody>` +
+        state.kelas.map(k => `<tr><td>${k.kode_kelas}</td><td>${k.jurusan || '-'}</td><td>${k.tingkat || '-'}</td><td>${guruMap[k.wali_kelas_id] || '-'}</td></tr>`).join('') + '</tbody>';
+
+      const periodeMap = Object.fromEntries(state.periode.map(p => [p.id, `${p.tahun_pelajaran} Smt ${p.semester}`]));
+      const kelasMap = Object.fromEntries(state.kelas.map(k => [k.id, k.kode_kelas]));
+      const mapelMap = Object.fromEntries(state.mapel.map(m => [m.id, `${m.kode_mapel} - ${m.nama_mapel}`]));
+      document.getElementById('tblPenugasan').innerHTML =
+        `<thead><tr><th>Periode</th><th>Kelas</th><th>Mapel</th><th>Guru Pengampu</th></tr></thead><tbody>` +
+        state.penugasan.map(p => `<tr><td>${periodeMap[p.periode_id] || p.periode_id}</td><td>${kelasMap[p.kelas_id] || p.kelas_id}</td><td>${mapelMap[p.mapel_id] || p.mapel_id}</td><td>${guruMap[p.guru_id] || '-'}</td></tr>`).join('') + '</tbody>';
     }
 
-    loadKelas().catch(console.error);
+    function renderRekap() {
+      const q = (document.getElementById('cariRekap')?.value || '').trim().toLowerCase();
+      const waliByGuru = {};
+      state.kelas.forEach(k => {
+        if (k.wali_kelas_id) {
+          waliByGuru[k.wali_kelas_id] = waliByGuru[k.wali_kelas_id] || [];
+          waliByGuru[k.wali_kelas_id].push(k.kode_kelas);
+        }
+      });
+
+      const guruRows = state.guru.filter(g => !q || `${g.nama_lengkap} ${g.nip || ''} ${g.jenis_guru || ''} ${(waliByGuru[g.id] || []).join(' ')}`.toLowerCase().includes(q));
+      document.getElementById('rekapGuru').innerHTML =
+        `<thead><tr><th>NIP</th><th>Nama Guru</th><th>Jenis / Keterangan</th><th>Wali Kelas</th></tr></thead><tbody>` +
+        guruRows.map(g => {
+          const walas = (waliByGuru[g.id] || []).join(', ');
+          return `<tr><td>${g.nip || '-'}</td><td>${g.nama_lengkap}</td><td><span class="pill">${g.jenis_guru || g.keterangan || 'Pengampu'}</span></td><td>${walas || '-'}</td></tr>`;
+        }).join('') + '</tbody>';
+
+      const kelasById = Object.fromEntries(state.kelas.map(k => [k.id, k]));
+      const kelasByPeserta = {};
+      state.anggota.forEach(a => {
+        const k = kelasById[a.kelas_id];
+        if (k) kelasByPeserta[a.peserta_id] = k;
+      });
+      const siswaRows = state.peserta.filter(s => {
+        const k = kelasByPeserta[s.id];
+        return !q || `${s.nis} ${s.nama_lengkap} ${k?.kode_kelas || ''} ${k?.jurusan || ''}`.toLowerCase().includes(q);
+      });
+      document.getElementById('rekapSiswa').innerHTML =
+        `<thead><tr><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Jurusan</th></tr></thead><tbody>` +
+        siswaRows.map(s => {
+          const k = kelasByPeserta[s.id];
+          return `<tr><td>${s.nis}</td><td>${s.nama_lengkap}</td><td>${k?.kode_kelas || '-'}</td><td>${k?.jurusan || '-'}</td></tr>`;
+        }).join('') + '</tbody>';
+
+      const guruById = Object.fromEntries(state.guru.map(g => [g.id, g.nama_lengkap]));
+      const mapelById = Object.fromEntries(state.mapel.map(m => [m.id, m]));
+      const mapelRows = state.penugasan.filter(p => {
+        const m = mapelById[p.mapel_id];
+        const k = kelasById[p.kelas_id];
+        const g = guruById[p.guru_id] || '';
+        return !q || `${m?.kode_mapel || ''} ${m?.nama_mapel || ''} ${k?.kode_kelas || ''} ${g}`.toLowerCase().includes(q);
+      });
+      document.getElementById('rekapMapel').innerHTML =
+        `<thead><tr><th>Kelas</th><th>Kode</th><th>Mata Pelajaran</th><th>KKM</th><th>Guru Pengampu</th></tr></thead><tbody>` +
+        mapelRows.map(p => {
+          const m = mapelById[p.mapel_id] || {};
+          const k = kelasById[p.kelas_id] || {};
+          return `<tr><td>${k.kode_kelas || '-'}</td><td>${m.kode_mapel || '-'}</td><td>${m.nama_mapel || '-'}</td><td>${m.kkm ?? 80}</td><td>${guruById[p.guru_id] || '-'}</td></tr>`;
+        }).join('') + '</tbody>';
+    }
+
+    refreshAll().catch(console.error);
   </script>
 </body>
 </html>
