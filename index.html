@@ -68,6 +68,17 @@
     }
     button:hover { background: var(--accent-hover); }
     button.secondary { background: var(--panel); color: var(--text); border-color: var(--border); }
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #34d399;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
     .check-row {
       display: flex;
       gap: 16px;
@@ -116,7 +127,7 @@
       width: 100%; max-width: 520px; padding: 18px;
     }
 
-    /* Template 1: Excel Ringkas (Sesuai Screenshot) */
+    /* Template 1: Excel Ringkas */
     .rapor-sheet {
       background: #ffffff;
       color: #000000;
@@ -192,8 +203,6 @@
       font-size: 9px;
       color: #334155;
     }
-
-    /* Template 2: Ringkas 1 Lembar (Leger) */
     .leger-kop {
       text-align: center;
       border-bottom: 2px solid #000;
@@ -259,7 +268,7 @@
     </div>
 
     <div class="tabs">
-      <button id="tabBtnNilai" class="active" onclick="switchTab('nilai')">1. Input CP &amp; Nilai</button>
+      <button id="tabBtnNilai" class="active" onclick="switchTab('nilai')">1. Input CP, PTS, PAS &amp; Nilai</button>
       <button id="tabBtnPendukung" onclick="switchTab('pendukung')">2. Absensi, Sikap &amp; Catatan</button>
       <button id="tabBtnLeger" onclick="switchTab('leger')">3. Leger &amp; Rapor Live</button>
       <button id="tabBtnRapor" onclick="switchTab('rapor')">4. Print View Rapor</button>
@@ -268,10 +277,27 @@
     <!-- TAB 1 -->
     <div class="card" id="tabNilai">
       <div class="toolbar">
-        <input id="cpKode" placeholder="Kode CP (mis. CP-4)" style="max-width:190px;" />
-        <input id="cpJudul" placeholder="Judul CP / Materi" style="max-width:340px;" />
-        <button onclick="tambahCP()">+ Tambah CP</button>
+        <select id="selJenisFilter" onchange="renderNilaiMatrix()" style="max-width:170px;">
+          <option value="ALL">Semua Jenis (CP/PTS/PAS/PAT)</option>
+          <option value="CP">Hanya CP / Harian</option>
+          <option value="PTS">Hanya PTS / UTS</option>
+          <option value="PAS">Hanya PAS</option>
+          <option value="PAT">Hanya PAT</option>
+        </select>
+        <select id="cpJenis" style="max-width:125px;">
+          <option value="CP">CP (Harian)</option>
+          <option value="PTS">PTS</option>
+          <option value="PAS">PAS</option>
+          <option value="PAT">PAT</option>
+        </select>
+        <input id="cpKode" placeholder="Kode (mis. CP-4 / PTS)" style="max-width:175px;" />
+        <input id="cpJudul" placeholder="Judul / Keterangan" style="max-width:250px;" />
+        <button onclick="tambahCP()">+ Tambah Item</button>
+        <button class="secondary" onclick="seedKomponenUjian()">+ Template PTS &amp; PAS/PAT</button>
         <button onclick="simpanSemuaNilai()">Simpan Semua Nilai</button>
+      </div>
+      <div class="sub" style="margin-bottom:8px;">
+        Rumus HPA: <strong>(RPH + PTS + PAS/PAT) / jumlah komponen terisi</strong> (RPH = rata-rata item CP). Predikat dihitung terpisah berdasarkan range nilai.
       </div>
       <div id="msgNilai" class="msg"></div>
       <div class="table-wrap">
@@ -396,7 +422,6 @@
       </div>
 
       <div id="raporSheet" class="rapor-sheet">
-        <!-- TEMPLATE 1: EXCEL RINGKAS (SESUAI SCREENSHOT) -->
         <div id="tplExcel">
           <div class="rapor-title">LAPORAN PENCAPAIAN KOMPETENSI PESERTA DIDIK</div>
 
@@ -417,28 +442,14 @@
           <div class="sec-title">A. SIKAP</div>
           <div class="sub-title">1. Sikap Spiritual</div>
           <table class="rapor-table">
-            <thead>
-              <tr><th style="width:95px;">Predikat</th><th>Deskripsi</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td style="text-align:center;" id="rSpPred">Baik</td>
-                <td id="rSpDesc">-</td>
-              </tr>
-            </tbody>
+            <thead><tr><th style="width:95px;">Predikat</th><th>Deskripsi</th></tr></thead>
+            <tbody><tr><td style="text-align:center;" id="rSpPred">Baik</td><td id="rSpDesc">-</td></tr></tbody>
           </table>
 
           <div class="sub-title">2. Sikap Sosial</div>
           <table class="rapor-table">
-            <thead>
-              <tr><th style="width:95px;">Predikat</th><th>Deskripsi</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td style="text-align:center;" id="rSoPred">Baik</td>
-                <td id="rSoDesc">-</td>
-              </tr>
-            </tbody>
+            <thead><tr><th style="width:95px;">Predikat</th><th>Deskripsi</th></tr></thead>
+            <tbody><tr><td style="text-align:center;" id="rSoPred">Baik</td><td id="rSoDesc">-</td></tr></tbody>
           </table>
 
           <div id="secBWrap">
@@ -459,16 +470,8 @@
 
           <table class="rapor-table" style="margin-top:8px;">
             <thead>
-              <tr>
-                <th rowspan="2" style="width:70px;">KKM</th>
-                <th colspan="4">Predikat</th>
-              </tr>
-              <tr>
-                <th>Kurang (D)</th>
-                <th>Cukup (C)</th>
-                <th>Baik (B)</th>
-                <th>Sangat Baik (A)</th>
-              </tr>
+              <tr><th rowspan="2" style="width:70px;">KKM</th><th colspan="4">Predikat</th></tr>
+              <tr><th>Kurang (D)</th><th>Cukup (C)</th><th>Baik (B)</th><th>Sangat Baik (A)</th></tr>
             </thead>
             <tbody>
               <tr>
@@ -483,47 +486,20 @@
 
           <div class="sec-title">C. PRAKTEK KERJA LAPANGAN</div>
           <table class="rapor-table">
-            <thead>
-              <tr>
-                <th style="width:34px;">No.</th>
-                <th>Mitra DU/DI</th>
-                <th>Lokasi</th>
-                <th style="width:90px;">Lamanya (bulan)</th>
-                <th style="width:65px;">Nilai</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td style="text-align:center;">1</td><td>-</td><td>-</td><td style="text-align:center;">-</td><td style="text-align:center;">-</td></tr>
-            </tbody>
+            <thead><tr><th style="width:34px;">No.</th><th>Mitra DU/DI</th><th>Lokasi</th><th style="width:90px;">Lamanya (bulan)</th><th style="width:65px;">Nilai</th></tr></thead>
+            <tbody><tr><td style="text-align:center;">1</td><td>-</td><td>-</td><td style="text-align:center;">-</td><td style="text-align:center;">-</td></tr></tbody>
           </table>
 
           <div class="sec-title">D. EKSTRAKURIKULER</div>
           <table class="rapor-table">
-            <thead>
-              <tr>
-                <th style="width:34px;">No.</th>
-                <th>Kegiatan Ekstrakurikuler</th>
-                <th style="width:60px;">Nilai</th>
-                <th>Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td style="text-align:center;">1</td><td>Pramuka</td><td style="text-align:center;">B</td><td>Baik</td></tr>
-            </tbody>
+            <thead><tr><th style="width:34px;">No.</th><th>Kegiatan Ekstrakurikuler</th><th style="width:60px;">Nilai</th><th>Keterangan</th></tr></thead>
+            <tbody><tr><td style="text-align:center;">1</td><td>Pramuka</td><td style="text-align:center;">B</td><td>Baik</td></tr></tbody>
           </table>
 
           <div class="sec-title">E. PRESTASI</div>
           <table class="rapor-table">
-            <thead>
-              <tr>
-                <th style="width:34px;">No.</th>
-                <th>Jenis Prestasi</th>
-                <th>Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td style="text-align:center;">1.</td><td>-</td><td>-</td></tr>
-            </tbody>
+            <thead><tr><th style="width:34px;">No.</th><th>Jenis Prestasi</th><th>Keterangan</th></tr></thead>
+            <tbody><tr><td style="text-align:center;">1.</td><td>-</td><td>-</td></tr></tbody>
           </table>
 
           <div class="sec-title">F. KETIDAKHADIRAN</div>
@@ -546,7 +522,6 @@
           </div>
         </div>
 
-        <!-- TEMPLATE 2: RINGKAS 1 LEMBAR (LEGER) -->
         <div id="tplLeger" class="hidden">
           <div class="leger-kop">
             <h3>SMK ENDANG DARMA AYU</h3>
@@ -561,13 +536,9 @@
           <table class="rapor-table">
             <thead>
               <tr>
-                <th style="width:36px;">No</th>
-                <th>Mata Pelajaran</th>
-                <th style="width:52px;">KKM</th>
-                <th style="width:62px;">Nilai P</th>
-                <th style="width:46px;">Pred P</th>
-                <th style="width:62px;">Nilai K</th>
-                <th style="width:46px;">Pred K</th>
+                <th style="width:36px;">No</th><th>Mata Pelajaran</th><th style="width:52px;">KKM</th>
+                <th style="width:62px;">Nilai P</th><th style="width:46px;">Pred P</th>
+                <th style="width:62px;">Nilai K</th><th style="width:46px;">Pred K</th>
               </tr>
             </thead>
             <tbody id="rMapelBodyLeger"></tbody>
@@ -575,7 +546,6 @@
           <div class="rapor-box" id="lCatatan">-</div>
         </div>
 
-        <!-- TANDA TANGAN BERSAMA -->
         <div id="rTtdGrid" class="rapor-ttd">
           <div id="rTtdKepsek" class="hidden">
             <div>Mengetahui,<br>Kepala Sekolah</div>
@@ -704,9 +674,7 @@
       state.kelas = kelas || [];
 
       const selP = document.getElementById('selPeriode');
-      selP.innerHTML = state.periode.map(p =>
-        `<option value="${p.id}">${p.tahun_pelajaran} - Smt ${p.semester}</option>`
-      ).join('');
+      selP.innerHTML = state.periode.map(p => `<option value="${p.id}">${p.tahun_pelajaran} - Smt ${p.semester}</option>`).join('');
 
       const selK = document.getElementById('selKelas');
       selK.innerHTML = state.kelas.map(k => `<option value="${k.id}">${k.kode_kelas}</option>`).join('');
@@ -741,6 +709,39 @@
       return c.judul_cp ?? c.nama_cp ?? c.deskripsi_cp ?? c.deskripsi ?? c.materi ?? '';
     }
 
+    function getJenis(c) {
+      return String(c.jenis || 'CP').toUpperCase();
+    }
+
+    function hitungPredikat(nilai, kkm = 80) {
+      if (nilai === null || nilai === undefined || Number.isNaN(Number(nilai))) return '-';
+      const n = Number(nilai);
+      if (n >= 94) return 'A';
+      if (n >= 87) return 'B';
+      if (n >= kkm) return 'C';
+      return 'D';
+    }
+
+    function hitungHpaSiswa(siswaId) {
+      const avgOf = (items) => {
+        const nums = items
+          .map(c => state.nilaiMap[`${c.id}_${siswaId}`])
+          .filter(v => v !== undefined && v !== null && v !== '')
+          .map(Number)
+          .filter(n => !Number.isNaN(n));
+        return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+      };
+
+      const rph = avgOf(state.cpList.filter(c => getJenis(c) === 'CP'));
+      const pts = avgOf(state.cpList.filter(c => getJenis(c) === 'PTS'));
+      const pasItems = state.cpList.filter(c => ['PAS', 'PAT'].includes(getJenis(c)));
+      const pas = avgOf(pasItems);
+
+      const komps = [rph, pts, pas].filter(v => v !== null);
+      const hpa = komps.length ? komps.reduce((a, b) => a + b, 0) / komps.length : null;
+      return { rph, pts, pas, hpa };
+    }
+
     async function loadNilaiMatrix() {
       const penugasanId = document.getElementById('selMapel').value;
       const aspek = document.getElementById('selAspek').value;
@@ -758,42 +759,65 @@
     }
 
     function renderNilaiMatrix() {
+      const filterJenis = document.getElementById('selJenisFilter').value;
+      const visibleCols = filterJenis === 'ALL'
+        ? state.cpList
+        : state.cpList.filter(c => getJenis(c) === filterJenis);
+
       const thead = document.getElementById('theadNilai');
       const tbody = document.getElementById('tbodyNilai');
+
       thead.innerHTML = `<tr>
         <th>NIS</th><th>Nama Siswa</th>
-        ${state.cpList.map(c => `<th>${c.kode_cp || 'CP'}<br><small style="font-weight:400;color:#94a3b8;">${getCpTitle(c)}</small></th>`).join('')}
-        <th>Rata-rata</th>
+        ${visibleCols.map(c => `<th>${c.kode_cp || 'ITEM'}<span class="badge">${getJenis(c)}</span><br><small style="font-weight:400;color:#94a3b8;">${getCpTitle(c)}</small></th>`).join('')}
+        <th>RPH</th><th>PTS</th><th>PAS/PAT</th><th>HPA</th><th>Pred</th>
       </tr>`;
+
       tbody.innerHTML = state.siswa.map(s => {
-        const nums = state.cpList.map(c => state.nilaiMap[`${c.id}_${s.id}`]).map(Number).filter(n => !Number.isNaN(n));
-        const avg = nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2) : '-';
-        return `<tr>
+        const { rph, pts, pas, hpa } = hitungHpaSiswa(s.id);
+        const pred = hitungPredikat(hpa, 80);
+        return `<tr data-siswa="${s.id}">
           <td>${s.nis}</td><td>${s.nama_lengkap}</td>
-          ${state.cpList.map(c => {
+          ${visibleCols.map(c => {
             const v = state.nilaiMap[`${c.id}_${s.id}`];
-            return `<td><input type="number" min="0" max="100" step="0.01" data-cp="${c.id}" data-siswa="${s.id}" value="${v ?? ''}" oninput="recalcRow(this)" /></td>`;
+            return `<td><input type="number" min="0" max="100" step="0.01" data-cp="${c.id}" data-siswa="${s.id}" value="${v ?? ''}" oninput="recalcAllRows()" /></td>`;
           }).join('')}
-          <td class="avg-cell">${avg}</td>
+          <td class="c-rph">${rph !== null ? rph.toFixed(2) : '-'}</td>
+          <td class="c-pts">${pts !== null ? pts.toFixed(2) : '-'}</td>
+          <td class="c-pas">${pas !== null ? pas.toFixed(2) : '-'}</td>
+          <td class="c-hpa"><strong>${hpa !== null ? hpa.toFixed(2) : '-'}</strong></td>
+          <td class="c-pred ${predCls(pred)}">${pred}</td>
         </tr>`;
       }).join('');
     }
 
-    function recalcRow(inp) {
-      const tr = inp.closest('tr');
-      const nums = [...tr.querySelectorAll('input[type="number"]')].map(i => i.value.trim()).filter(v => v !== '').map(Number).filter(n => !Number.isNaN(n));
-      tr.querySelector('.avg-cell').textContent = nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2) : '-';
+    function recalcAllRows() {
+      for (const inp of document.querySelectorAll('#tbodyNilai input[type="number"]')) {
+        const raw = inp.value.trim();
+        const key = `${inp.dataset.cp}_${inp.dataset.siswa}`;
+        if (raw === '') delete state.nilaiMap[key];
+        else state.nilaiMap[key] = Number(raw);
+      }
+      for (const tr of document.querySelectorAll('#tbodyNilai tr')) {
+        const sid = Number(tr.dataset.siswa);
+        const { rph, pts, pas, hpa } = hitungHpaSiswa(sid);
+        const pred = hitungPredikat(hpa, 80);
+        tr.querySelector('.c-rph').textContent = rph !== null ? rph.toFixed(2) : '-';
+        tr.querySelector('.c-pts').textContent = pts !== null ? pts.toFixed(2) : '-';
+        tr.querySelector('.c-pas').textContent = pas !== null ? pas.toFixed(2) : '-';
+        tr.querySelector('.c-hpa').innerHTML = `<strong>${hpa !== null ? hpa.toFixed(2) : '-'}</strong>`;
+        const pCell = tr.querySelector('.c-pred');
+        pCell.textContent = pred;
+        pCell.className = `c-pred ${predCls(pred)}`;
+      }
     }
 
-    async function tambahCP() {
+    async function insertItemPenilaian(jenis, kode, judul) {
       const penugasanId = Number(document.getElementById('selMapel').value);
       const aspek = document.getElementById('selAspek').value;
-      const kode = document.getElementById('cpKode').value.trim();
-      const judul = document.getElementById('cpJudul').value.trim();
-      if (!kode || !judul) return setMsg('msgNilai', 'Isi Kode CP dan Judul CP dulu.', true);
-
       const candidates = [state.cpTitleCol, 'nama_cp', 'deskripsi_cp', 'deskripsi', 'materi', 'judul_cp'];
       const tried = new Set();
+
       for (const col of candidates) {
         if (tried.has(col)) continue;
         tried.add(col);
@@ -801,20 +825,55 @@
           await sbFetch('daftar_penilaian', {
             method: 'POST',
             headers: { Prefer: 'return=representation' },
-            body: JSON.stringify({ penugasan_mapel_id: penugasanId, aspek, jenis: 'CP', kode_cp: kode, [col]: judul })
+            body: JSON.stringify({ penugasan_mapel_id: penugasanId, aspek, jenis, kode_cp: kode, [col]: judul })
           });
           state.cpTitleCol = col;
           localStorage.setItem('cp_title_col', col);
-          document.getElementById('cpKode').value = '';
-          document.getElementById('cpJudul').value = '';
-          setMsg('msgNilai', `CP berhasil ditambahkan (kolom: ${col}).`);
-          await loadNilaiMatrix();
-          return;
+          return col;
         } catch (e) {
-          if (!String(e.message).includes('PGRST204')) return setMsg('msgNilai', `Gagal tambah CP: ${e.message}`, true);
+          if (!String(e.message).includes('PGRST204')) throw e;
         }
       }
-      setMsg('msgNilai', 'Gagal tambah CP: kolom judul CP tidak cocok.', true);
+      throw new Error('Kolom judul CP tidak cocok di daftar_penilaian.');
+    }
+
+    async function tambahCP() {
+      const jenis = document.getElementById('cpJenis').value;
+      const kode = document.getElementById('cpKode').value.trim();
+      const judul = document.getElementById('cpJudul').value.trim();
+      if (!kode || !judul) return setMsg('msgNilai', 'Isi Kode dan Judul/Keterangan dulu.', true);
+
+      try {
+        const col = await insertItemPenilaian(jenis, kode, judul);
+        document.getElementById('cpKode').value = '';
+        document.getElementById('cpJudul').value = '';
+        setMsg('msgNilai', `${jenis} (${kode}) berhasil ditambahkan (kolom: ${col}).`);
+        await loadNilaiMatrix();
+      } catch (e) {
+        setMsg('msgNilai', `Gagal tambah: ${e.message}`, true);
+      }
+    }
+
+    async function seedKomponenUjian() {
+      const smt = Number(state.periode.find(p => String(p.id) === String(document.getElementById('selPeriode').value))?.semester) || 1;
+      const akhirKode = smt === 2 ? 'PAT' : 'PAS';
+      const akhirJudul = smt === 2 ? 'Penilaian Akhir Tahun' : 'Penilaian Akhir Semester';
+
+      const existing = new Set(state.cpList.map(c => getJenis(c)));
+      const toCreate = [];
+      if (!existing.has('PTS')) toCreate.push(['PTS', 'PTS', 'Penilaian Tengah Semester']);
+      if (!existing.has(akhirKode)) toCreate.push([akhirKode, akhirKode, akhirJudul]);
+
+      if (!toCreate.length) {
+        return setMsg('msgNilai', `Komponen PTS dan ${akhirKode} sudah ada di mapel & aspek ini.`);
+      }
+      try {
+        for (const [j, k, desc] of toCreate) await insertItemPenilaian(j, k, desc);
+        setMsg('msgNilai', `Berhasil menambahkan: ${toCreate.map(x => x[1]).join(', ')}.`);
+        await loadNilaiMatrix();
+      } catch (e) {
+        setMsg('msgNilai', `Gagal tambah template ujian: ${e.message}`, true);
+      }
     }
 
     async function simpanSemuaNilai() {
@@ -930,7 +989,7 @@
       const { num } = calcNilaiUtama(r);
       if (num === null) return '';
       const kkm = Number(r.kkm ?? 80);
-      const pred = r.predikat_pengetahuan || r.predikat_keterampilan || (num >= 94 ? 'A' : num >= 87 ? 'B' : num >= 80 ? 'C' : 'D');
+      const pred = r.predikat_pengetahuan || r.predikat_keterampilan || hitungPredikat(num, kkm);
       return num >= kkm
         ? `Peserta didik tuntas mencapai kompetensi (predikat ${pred}).`
         : `Peserta didik perlu bimbingan/remedial di bawah KKM ${kkm}.`;
@@ -1013,7 +1072,6 @@
       if (mode === 'TIDAK_NAIK') kepText = 'TIDAK NAIK / mengulang di kelas yang sama.';
       document.getElementById('rKeputusan').textContent = kepText;
 
-      // Isi Template 2 (Leger)
       document.getElementById('lPeriode').textContent = pObj ? `${pObj.tahun_pelajaran} - Smt ${smt}` : '-';
       document.getElementById('lNama').textContent = first.nama_lengkap || '-';
       document.getElementById('lNis').textContent = nis || '-';
