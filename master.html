@@ -197,14 +197,14 @@
     <section class="card hidden" id="secKelas">
       <h3 style="margin-top:0;">Tambah / Update Master Kelas &amp; Wali Kelas</h3>
       <div class="grid">
-        <div><label>Kode Kelas</label><input id="kKode" placeholder="12-DKV / XII-DKV" /></div>
+        <div><label>Kode Kelas</label><input id="kKode" placeholder="12-DKV / XI TBSM" /></div>
         <div><label>Jurusan / Konsentrasi</label><input id="kJurusan" placeholder="Desain Komunikasi Visual" /></div>
         <div>
           <label>Tingkat</label>
           <select id="kTingkat">
-            <option value="X">X</option>
-            <option value="XI">XI</option>
-            <option value="XII" selected>XII</option>
+            <option value="10">10 (X)</option>
+            <option value="11" selected>11 (XI)</option>
+            <option value="12">12 (XII)</option>
           </select>
         </div>
         <div><label>Wali Kelas</label><select id="kWalas"></select></div>
@@ -377,6 +377,15 @@
       if (kind === 'rekap') renderRekap();
     }
 
+    function toTingkatNum(val) {
+      const s = String(val ?? '').trim().toUpperCase();
+      if (s === 'X') return 10;
+      if (s === 'XI') return 11;
+      if (s === 'XII') return 12;
+      const n = Number(s);
+      return Number.isFinite(n) && n > 0 ? n : 12;
+    }
+
     async function refreshAll() {
       if (!state.key) { openApiModal(); return; }
       const [periode, guru, mapel, kelas, peserta, anggota, penugasan] = await Promise.all([
@@ -466,7 +475,7 @@
       const t = {
         guru: 'nip,nama_lengkap,jenis_guru,keterangan\n198501012010011001,"Puad Hasyim, S.Pd",Pengampu,"Guru Mapel"\n',
         mapel: 'kode_mapel,nama_mapel,kkm,urutan_tampil\nIML,"Instalasi Motor Listrik",80,1\n',
-        kelas: 'kode_kelas,jurusan,tingkat,nip_wali_kelas\n12-DKV,"Desain Komunikasi Visual",XII,\n',
+        kelas: 'kode_kelas,jurusan,tingkat,nip_wali_kelas\n11-TBSM,"Teknik Sepeda Motor",11,\n',
         peserta: 'nis,nisn,nama_lengkap,kode_kelas\n252610002,0081234567,"KHUSNUL AINUR ILHAM",12-DKV\n',
         anggota: 'nis,kode_kelas\n252610002,12-DKV\n'
       };
@@ -530,7 +539,7 @@
     async function saveKelasManual() {
       const kode = document.getElementById('kKode').value.trim();
       const jurusan = document.getElementById('kJurusan').value.trim();
-      const tingkat = document.getElementById('kTingkat').value;
+      const tingkat = toTingkatNum(document.getElementById('kTingkat').value);
       const walasId = document.getElementById('kWalas').value ? Number(document.getElementById('kWalas').value) : null;
       if (!kode) return setMsg('kelas', 'Kode Kelas wajib diisi.', true);
       try {
@@ -615,7 +624,7 @@
           const payload = rows.map(r => ({
             kode_kelas: r.kode_kelas || r.kode || '',
             jurusan: r.jurusan || null,
-            tingkat: r.tingkat || 'XII',
+            tingkat: toTingkatNum(r.tingkat || r.kelas),
             wali_kelas_id: guruByNip[String(r.nip_wali_kelas || '')] || null
           })).filter(x => x.kode_kelas);
           await postWithFallback('master_kelas', payload, ['jurusan', 'tingkat', 'wali_kelas_id']);
@@ -650,7 +659,7 @@
       const guruMap = Object.fromEntries(state.guru.map(g => [g.id, g.nama_lengkap]));
       document.getElementById('tblKelas').innerHTML =
         `<thead><tr><th>Kode Kelas</th><th>Jurusan</th><th>Tingkat</th><th>Wali Kelas</th></tr></thead><tbody>` +
-        state.kelas.map(k => `<tr><td>${k.kode_kelas}</td><td>${k.jurusan || '-'}</td><td>${k.tingkat || '-'}</td><td>${guruMap[k.wali_kelas_id] || '-'}</td></tr>`).join('') + '</tbody>';
+        state.kelas.map(k => `<tr><td>${k.kode_kelas}</td><td>${k.jurusan || '-'}</td><td>${k.tingkat ?? '-'}</td><td>${guruMap[k.wali_kelas_id] || '-'}</td></tr>`).join('') + '</tbody>';
 
       const periodeMap = Object.fromEntries(state.periode.map(p => [p.id, `${p.tahun_pelajaran} Smt ${p.semester}`]));
       const kelasMap = Object.fromEntries(state.kelas.map(k => [k.id, k.kode_kelas]));
