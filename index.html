@@ -975,4 +975,76 @@
 
       document.getElementById('rSpPred').textContent = first.sikap_spiritual_predikat || 'Baik';
       document.getElementById('rSpDesc').textContent = first.sikap_spiritual_deskripsi || '-';
-      document.getElementById('rSoPred').textContent = first.sikap_sosial
+      document.getElementById('rSoPred').textContent = first.sikap_sosial_predikat || 'Baik';
+      document.getElementById('rSoDesc').textContent = first.sikap_sosial_deskripsi || '-';
+
+      const bodyExcel = document.getElementById('rMapelBodyExcel');
+      if (!rows.length) {
+        bodyExcel.innerHTML = `<tr><td colspan="4" style="text-align:center;">Belum ada data leger.</td></tr>`;
+      } else {
+        let html = '<tr class="group-row"><td colspan="4">Muatan Pelajaran</td></tr>';
+        html += rows.map((r, i) => {
+          const val = calcNilaiUtama(r);
+          const pred = r.predikat_pengetahuan || r.predikat_keterampilan || '';
+          return `<tr>
+            <td style="text-align:center;">${i + 1}</td>
+            <td>${r.nama_mapel || r.kode_mapel}</td>
+            <td style="text-align:center;" class="${predCls(pred)}">${val.text}</td>
+            <td>${buildCapaianKompetensi(r)}</td>
+          </tr>`;
+        }).join('');
+        bodyExcel.innerHTML = html;
+      }
+
+      document.getElementById('rSakit').textContent = first.sakit ?? 0;
+      document.getElementById('rIzin').textContent = first.izin ?? 0;
+      document.getElementById('rAlpha').textContent = first.alpha ?? 0;
+      document.getElementById('rCatatan').textContent = first.catatan_wali_kelas || '-';
+
+      const showKep = document.getElementById('chkTampilKeputusan').checked;
+      document.getElementById('rKeputusanWrap').classList.toggle('hidden', !showKep);
+
+      const mode = document.getElementById('raporKeputusanStatus').value;
+      const isKelas12 = /^12|XII/i.test(kelasKode);
+      let kepText = first.keputusan_wali_kelas || (isKelas12 ? 'Menunggu penetapan kelulusan (Kelas XII)' : 'Menunggu penetapan kenaikan kelas');
+      if (mode === 'LULUS') kepText = 'LULUS dari satuan pendidikan (SMK Endang Darma Ayu).';
+      if (mode === 'TIDAK_LULUS') kepText = 'TIDAK LULUS / ditunda kelulusannya.';
+      if (mode === 'NAIK') kepText = 'NAIK ke kelas berikutnya.';
+      if (mode === 'TIDAK_NAIK') kepText = 'TIDAK NAIK / mengulang di kelas yang sama.';
+      document.getElementById('rKeputusan').textContent = kepText;
+
+      // Isi Template 2 (Leger)
+      document.getElementById('lPeriode').textContent = pObj ? `${pObj.tahun_pelajaran} - Smt ${smt}` : '-';
+      document.getElementById('lNama').textContent = first.nama_lengkap || '-';
+      document.getElementById('lNis').textContent = nis || '-';
+      document.getElementById('lKelas').textContent = kelasKode;
+      document.getElementById('lAbs').textContent = `${first.sakit ?? 0}/${first.izin ?? 0}/${first.alpha ?? 0}`;
+      document.getElementById('lCatatan').textContent = `Catatan Wali Kelas: ${first.catatan_wali_kelas || '-'}`;
+      document.getElementById('rMapelBodyLeger').innerHTML = rows.length ? rows.map((r, i) => `<tr>
+        <td style="text-align:center;">${i + 1}</td>
+        <td>${r.nama_mapel || r.kode_mapel}</td>
+        <td style="text-align:center;">${fmtNilai(r.kkm ?? 80)}</td>
+        <td style="text-align:center;">${fmtNilai(r.nilai_pengetahuan)}</td>
+        <td style="text-align:center;" class="${predCls(r.predikat_pengetahuan)}">${r.predikat_pengetahuan || '-'}</td>
+        <td style="text-align:center;">${fmtNilai(r.nilai_keterampilan)}</td>
+        <td style="text-align:center;" class="${predCls(r.predikat_keterampilan)}">${r.predikat_keterampilan || '-'}</td>
+      </tr>`).join('') : `<tr><td colspan="7" style="text-align:center;">Belum ada data leger.</td></tr>`;
+
+      const showKepsek = document.getElementById('chkTampilKepsek').checked;
+      document.getElementById('rTtdKepsek').classList.toggle('hidden', !showKepsek);
+      document.getElementById('rTtdGrid').classList.toggle('three-cols', showKepsek);
+
+      document.getElementById('secBWrap').classList.toggle('page-break', document.getElementById('chkPageBreakB').checked);
+      document.getElementById('rTanggal').textContent = document.getElementById('raporTanggal').value || '-';
+      document.getElementById('rWalasNama').textContent = document.getElementById('raporWalas').value || '-';
+      document.getElementById('rKepsekNama').textContent = document.getElementById('raporKepsek').value || '-';
+      document.getElementById('rFooterMeta').textContent = `${nis || ''} | Kelas: ${kelasKode} | Semester: ${smt}`;
+    }
+
+    initApp().catch(err => {
+      console.error(err);
+      setMsg('msgNilai', `Gagal memuat data: ${err.message}`, true);
+    });
+  </script>
+</body>
+</html>
