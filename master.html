@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master Data &amp; Import CSV — ERAPORTUNO</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --border: #334155;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 22px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    header .sub { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    a.btn-link {
+      display: inline-block;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .container { max-width: 1200px; margin: 18px auto; padding: 0 16px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea, button {
+      font: inherit;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      background: var(--panel-2);
+      color: var(--text);
+    }
+    input, select, textarea { width: 100%; }
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #06281e;
+      font-weight: 600;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: var(--panel); color: var(--text); border-color: var(--border); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tabs button.active { background: var(--accent); color: #06281e; border-color: var(--accent); }
+    .tabs button:not(.active) { background: var(--panel); color: var(--text); }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .msg { font-size: 13px; margin: 10px 0; white-space: pre-wrap; }
+    .msg.ok { color: #34d399; }
+    .msg.err { color: #f87171; }
+    .hidden { display: none !important; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; max-height: 360px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { background: var(--panel-2); position: sticky; top: 0; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      width: 100%; max-width: 520px; padding: 18px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Master Data &amp; Import CSV</h1>
+      <div class="sub">ERAPORTUNO — Form Terpisah (Guru, Mapel, Peserta &amp; Anggota Kelas)</div>
+    </div>
+    <div class="header-actions">
+      <a class="btn-link" href="./index.html">&larr; Kembali ke E-Rapot</a>
+      <button class="secondary" onclick="openApiModal()">Pengaturan API</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button id="btnGuru" class="active" onclick="switchMaster('guru')">1. Master Guru</button>
+      <button id="btnMapel" onclick="switchMaster('mapel')">2. Master Mapel</button>
+      <button id="btnPeserta" onclick="switchMaster('peserta')">3. Master Peserta (Siswa)</button>
+      <button id="btnAnggota" onclick="switchMaster('anggota')">4. Anggota Kelas</button>
+    </div>
+
+    <!-- 1. MASTER GURU -->
+    <section class="card" id="secGuru">
+      <h3 style="margin-top:0;">Input Manual Master Guru</h3>
+      <div class="grid">
+        <div><label>NIP / NUPTK</label><input id="gNip" placeholder="19850101..." /></div>
+        <div><label>Nama Lengkap</label><input id="gNama" placeholder="Nama Guru, S.Pd" /></div>
+        <div><label>Status / Keterangan</label><input id="gKet" placeholder="Guru Mapel / Wali Kelas" /></div>
+      </div>
+      <div class="toolbar" style="margin-top:10px;">
+        <button onclick="saveGuruManual()">Simpan Guru</button>
+        <button class="secondary" onclick="downloadTemplate('guru')">Download Template CSV</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
+      <h4 style="margin:0 0 8px;">Import CSV Master Guru</h4>
+      <div class="toolbar">
+        <input type="file" id="fileGuru" accept=".csv,text/csv" onchange="previewCsv('guru', this.files[0])" style="max-width:340px;" />
+        <button onclick="importCsv('guru')">Import ke Supabase</button>
+      </div>
+      <div id="msgGuru" class="msg"></div>
+      <div class="table-wrap"><table id="tblGuru"></table></div>
+    </section>
+
+    <!-- 2. MASTER MAPEL -->
+    <section class="card hidden" id="secMapel">
+      <h3 style="margin-top:0;">Input Manual Master Mapel</h3>
+      <div class="grid">
+        <div><label>Kode Mapel</label><input id="mKode" placeholder="FOTO / BIND / PA" /></div>
+        <div><label>Nama Mapel</label><input id="mNama" placeholder="Fotografi" /></div>
+        <div><label>KKM</label><input id="mKkm" type="number" value="80" /></div>
+        <div><label>Urutan Tampil</label><input id="mUrutan" type="number" value="1" /></div>
+      </div>
+      <div class="toolbar" style="margin-top:10px;">
+        <button onclick="saveMapelManual()">Simpan Mapel</button>
+        <button class="secondary" onclick="downloadTemplate('mapel')">Download Template CSV</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
+      <h4 style="margin:0 0 8px;">Import CSV Master Mapel</h4>
+      <div class="toolbar">
+        <input type="file" id="fileMapel" accept=".csv,text/csv" onchange="previewCsv('mapel', this.files[0])" style="max-width:340px;" />
+        <button onclick="importCsv('mapel')">Import ke Supabase</button>
+      </div>
+      <div id="msgMapel" class="msg"></div>
+      <div class="table-wrap"><table id="tblMapel"></table></div>
+    </section>
+
+    <!-- 3. MASTER PESERTA -->
+    <section class="card hidden" id="secPeserta">
+      <h3 style="margin-top:0;">Input Manual Master Peserta (Siswa)</h3>
+      <div class="grid">
+        <div><label>NIS</label><input id="sNis" placeholder="242510017" /></div>
+        <div><label>NISN</label><input id="sNisn" placeholder="008..." /></div>
+        <div><label>Nama Lengkap</label><input id="sNama" placeholder="Nama Siswa" /></div>
+        <div><label>JK (L/P)</label><select id="sJk"><option value="L">L</option><option value="P">P</option></select></div>
+      </div>
+      <div class="toolbar" style="margin-top:10px;">
+        <button onclick="savePesertaManual()">Simpan Peserta</button>
+        <button class="secondary" onclick="downloadTemplate('peserta')">Download Template CSV</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
+      <h4 style="margin:0 0 8px;">Import CSV Master Peserta</h4>
+      <div class="toolbar">
+        <input type="file" id="filePeserta" accept=".csv,text/csv" onchange="previewCsv('peserta', this.files[0])" style="max-width:340px;" />
+        <button onclick="importCsv('peserta')">Import ke Supabase</button>
+      </div>
+      <div id="msgPeserta" class="msg"></div>
+      <div class="table-wrap"><table id="tblPeserta"></table></div>
+    </section>
+
+    <!-- 4. ANGGOTA KELAS -->
+    <section class="card hidden" id="secAnggota">
+      <h3 style="margin-top:0;">Assign Anggota Kelas (CSV pakai kolom: <code>nis,kode_kelas</code>)</h3>
+      <div class="grid">
+        <div><label>Kelas</label><select id="aKelas"></select></div>
+        <div><label>NIS Siswa</label><input id="aNis" placeholder="242510017" /></div>
+      </div>
+      <div class="toolbar" style="margin-top:10px;">
+        <button onclick="saveAnggotaManual()">Masukkan ke Kelas</button>
+        <button class="secondary" onclick="downloadTemplate('anggota')">Download Template CSV</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
+      <h4 style="margin:0 0 8px;">Import CSV Anggota Kelas</h4>
+      <div class="toolbar">
+        <input type="file" id="fileAnggota" accept=".csv,text/csv" onchange="previewCsv('anggota', this.files[0])" style="max-width:340px;" />
+        <button onclick="importCsv('anggota')">Import ke Supabase</button>
+      </div>
+      <div id="msgAnggota" class="msg"></div>
+      <div class="table-wrap"><table id="tblAnggota"></table></div>
+    </section>
+  </div>
+
+  <!-- MODAL API -->
+  <div class="modal-backdrop hidden" id="apiModal">
+    <div class="modal">
+      <h3 style="margin-top:0;">Pengaturan Supabase API</h3>
+      <div style="margin-bottom:10px;">
+        <label>Supabase URL</label>
+        <input id="inpUrl" placeholder="https://mmobvaxuqfgkqvxqcesm.supabase.co" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label>Anon / Publishable Key</label>
+        <input id="inpKey" placeholder="sb_publishable_..." />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="secondary" onclick="closeApiModal()">Tutup</button>
+        <button onclick="saveApi()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_URL = 'https://mmobvaxuqfgkqvxqcesm.supabase.co';
+    const state = {
+      url: localStorage.getItem('sb_url') || DEFAULT_URL,
+      key: localStorage.getItem('sb_key') || '',
+      kelas: [],
+      parsed: { guru: [], mapel: [], peserta: [], anggota: [] }
+    };
+
+    function openApiModal() {
+      document.getElementById('inpUrl').value = state.url;
+      document.getElementById('inpKey').value = state.key;
+      document.getElementById('apiModal').classList.remove('hidden');
+    }
+    function closeApiModal() { document.getElementById('apiModal').classList.add('hidden'); }
+    async function saveApi() {
+      state.url = document.getElementById('inpUrl').value.trim().replace(/\/+$/, '');
+      state.key = document.getElementById('inpKey').value.trim();
+      localStorage.setItem('sb_url', state.url);
+      localStorage.setItem('sb_key', state.key);
+      closeApiModal();
+      await loadKelas();
+    }
+
+    async function sbFetch(path, opts = {}) {
+      if (!state.key) throw new Error('Anon Key belum diisi. Klik Pengaturan API.');
+      const res = await fetch(`${state.url}/rest/v1/${path}`, {
+        ...opts,
+        headers: {
+          apikey: state.key,
+          Authorization: `Bearer ${state.key}`,
+          'Content-Type': 'application/json',
+          ...(opts.headers || {})
+        }
+      });
+      if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+      const t = await res.text();
+      return t ? JSON.parse(t) : null;
+    }
+
+    function setMsg(kind, text, isErr = false) {
+      const map = { guru: 'msgGuru', mapel: 'msgMapel', peserta: 'msgPeserta', anggota: 'msgAnggota' };
+      const el = document.getElementById(map[kind]);
+      el.textContent = text;
+      el.className = `msg ${isErr ? 'err' : 'ok'}`;
+    }
+
+    function switchMaster(kind) {
+      const defs = [
+        ['guru', 'secGuru', 'btnGuru'],
+        ['mapel', 'secMapel', 'btnMapel'],
+        ['peserta', 'secPeserta', 'btnPeserta'],
+        ['anggota', 'secAnggota', 'btnAnggota']
+      ];
+      defs.forEach(([k, sec, btn]) => {
+        document.getElementById(sec).classList.toggle('hidden', k !== kind);
+        document.getElementById(btn).classList.toggle('active', k === kind);
+      });
+    }
+
+    function parseCsv(text) {
+      const clean = text.replace(/^\uFEFF/, '').trim();
+      if (!clean) return [];
+      const firstLine = clean.split(/\r?\n/)[0] || '';
+      const delim = (firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length ? ';' : ',';
+
+      const rows = [];
+      let row = [], cur = '', inQuotes = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i], next = clean[i + 1];
+        if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === delim && !inQuotes) { row.push(cur.trim()); cur = ''; }
+        else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cur.trim());
+          if (row.some(v => v !== '')) rows.push(row);
+          row = []; cur = '';
+        } else { cur += ch; }
+      }
+      if (cur.length || row.length) { row.push(cur.trim()); if (row.some(v => v !== '')) rows.push(row); }
+      if (rows.length < 2) return [];
+
+      const headers = rows[0].map(h => h.toLowerCase().replace(/\s+/g, '_'));
+      return rows.slice(1).map(r => Object.fromEntries(headers.map((h, idx) => [h, r[idx] ?? ''])));
+    }
+
+    function renderPreviewTable(kind, records) {
+      const map = { guru: 'tblGuru', mapel: 'tblMapel', peserta: 'tblPeserta', anggota: 'tblAnggota' };
+      const tbl = document.getElementById(map[kind]);
+      if (!records.length) { tbl.innerHTML = ''; return; }
+      const cols = Object.keys(records[0]);
+      tbl.innerHTML =
+        `<thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>` +
+        `<tbody>${records.slice(0, 30).map(r => `<tr>${cols.map(c => `<td>${r[c] ?? ''}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    }
+
+    async function previewCsv(kind, file) {
+      if (!file) return;
+      const text = await file.text();
+      const records = parseCsv(text);
+      state.parsed[kind] = records;
+      renderPreviewTable(kind, records);
+      setMsg(kind, `Preview ${records.length} baris siap diimport (menampilkan maks. 30 baris).`);
+    }
+
+    function downloadTemplate(kind) {
+      const templates = {
+        guru: 'nip,nama_lengkap,keterangan\n198501012010011001,"Budi Santoso, S.Pd","Guru Mapel"\n',
+        mapel: 'kode_mapel,nama_mapel,kkm,urutan_tampil\nFOTO,Fotografi,80,8\n',
+        peserta: 'nis,nisn,nama_lengkap,jk\n242510099,0081234567,"Contoh Siswa",L\n',
+        anggota: 'nis,kode_kelas\n242510099,12-DKV\n'
+      };
+      const blob = new Blob([templates[kind]], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `template_${kind}.csv`;
+      a.click();
+    }
+
+    async function saveGuruManual() {
+      const nip = document.getElementById('gNip').value.trim();
+      const nama = document.getElementById('gNama').value.trim();
+      const ket = document.getElementById('gKet').value.trim();
+      if (!nama) return setMsg('guru', 'Nama lengkap guru wajib diisi.', true);
+      try {
+        await sbFetch('master_guru', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify([{ nip: nip || null, nama_lengkap: nama, keterangan: ket || null }])
+        });
+        setMsg('guru', `Guru "${nama}" tersimpan.`);
+      } catch (e) { setMsg('guru', e.message, true); }
+    }
+
+    async function saveMapelManual() {
+      const kode = document.getElementById('mKode').value.trim().toUpperCase();
+      const nama = document.getElementById('mNama').value.trim();
+      const kkm = Number(document.getElementById('mKkm').value || 80);
+      const urut = Number(document.getElementById('mUrutan').value || 1);
+      if (!kode || !nama) return setMsg('mapel', 'Kode dan Nama Mapel wajib diisi.', true);
+      try {
+        await sbFetch('master_mapel', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify([{ kode_mapel: kode, nama_mapel: nama, kkm, urutan_tampil: urut }])
+        });
+        setMsg('mapel', `Mapel ${kode} - ${nama} tersimpan.`);
+      } catch (e) { setMsg('mapel', e.message, true); }
+    }
+
+    async function savePesertaManual() {
+      const nis = document.getElementById('sNis').value.trim();
+      const nisn = document.getElementById('sNisn').value.trim();
+      const nama = document.getElementById('sNama').value.trim();
+      const jk = document.getElementById('sJk').value;
+      if (!nis || !nama) return setMsg('peserta', 'NIS dan Nama Lengkap wajib diisi.', true);
+      try {
+        await sbFetch('master_peserta', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify([{ nis, nisn: nisn || null, nama_lengkap: nama, jk }])
+        });
+        setMsg('peserta', `Peserta ${nis} - ${nama} tersimpan.`);
+      } catch (e) { setMsg('peserta', e.message, true); }
+    }
+
+    async function saveAnggotaManual() {
+      const kelasId = Number(document.getElementById('aKelas').value);
+      const nis = document.getElementById('aNis').value.trim();
+      if (!kelasId || !nis) return setMsg('anggota', 'Pilih kelas dan isi NIS.', true);
+      try {
+        const peserta = await sbFetch(`master_peserta?nis=eq.${encodeURIComponent(nis)}&select=id`);
+        if (!peserta?.length) return setMsg('anggota', `NIS ${nis} tidak ditemukan di master_peserta.`, true);
+        await sbFetch('anggota_kelas?on_conflict=kelas_id,peserta_id', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify([{ kelas_id: kelasId, peserta_id: peserta[0].id }])
+        });
+        setMsg('anggota', `NIS ${nis} berhasil dimasukkan ke kelas.`);
+      } catch (e) { setMsg('anggota', e.message, true); }
+    }
+
+    async function importCsv(kind) {
+      const rows = state.parsed[kind] || [];
+      if (!rows.length) return setMsg(kind, 'Pilih file CSV dulu untuk di-preview.', true);
+      try {
+        if (kind === 'guru') {
+          const payload = rows.map(r => ({
+            nip: r.nip || null,
+            nama_lengkap: r.nama_lengkap || r.nama || '',
+            keterangan: r.keterangan || null
+          })).filter(x => x.nama_lengkap);
+          await sbFetch('master_guru', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(payload) });
+          return setMsg('guru', `Import selesai: ${payload.length} guru.`);
+        }
+        if (kind === 'mapel') {
+          const payload = rows.map(r => ({
+            kode_mapel: (r.kode_mapel || r.kode || '').toUpperCase(),
+            nama_mapel: r.nama_mapel || r.nama || '',
+            kkm: Number(r.kkm || 80),
+            urutan_tampil: Number(r.urutan_tampil || r.urutan || 1)
+          })).filter(x => x.kode_mapel && x.nama_mapel);
+          await sbFetch('master_mapel', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(payload) });
+          return setMsg('mapel', `Import selesai: ${payload.length} mapel.`);
+        }
+        if (kind === 'peserta') {
+          const payload = rows.map(r => ({
+            nis: String(r.nis || ''),
+            nisn: r.nisn ? String(r.nisn) : null,
+            nama_lengkap: r.nama_lengkap || r.nama || '',
+            jk: (r.jk || 'L').toUpperCase()
+          })).filter(x => x.nis && x.nama_lengkap);
+          await sbFetch('master_peserta', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(payload) });
+          return setMsg('peserta', `Import selesai: ${payload.length} peserta.`);
+        }
+        if (kind === 'anggota') {
+          await loadKelas();
+          const kelasMap = Object.fromEntries(state.kelas.map(k => [String(k.kode_kelas).toUpperCase(), k.id]));
+          const allPeserta = await sbFetch('master_peserta?select=id,nis');
+          const nisMap = Object.fromEntries((allPeserta || []).map(p => [String(p.nis), p.id]));
+          const payload = [], missing = [];
+          for (const r of rows) {
+            const kid = kelasMap[String(r.kode_kelas || '').toUpperCase()];
+            const pid = nisMap[String(r.nis || '')];
+            if (!kid || !pid) { missing.push(`${r.nis || '?'} (${r.kode_kelas || '?'})`); continue; }
+            payload.push({ kelas_id: kid, peserta_id: pid });
+          }
+          if (payload.length) {
+            await sbFetch('anggota_kelas?on_conflict=kelas_id,peserta_id', {
+              method: 'POST',
+              headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+              body: JSON.stringify(payload)
+            });
+          }
+          setMsg('anggota', `Import anggota: ${payload.length} masuk.${missing.length ? `\nLewat (tidak cocok): ${missing.join(', ')}` : ''}`, missing.length > 0 && payload.length === 0);
+        }
+      } catch (e) { setMsg(kind, `Gagal import: ${e.message}`, true); }
+    }
+
+    async function loadKelas() {
+      if (!state.key) return;
+      const kelas = await sbFetch('master_kelas?order=kode_kelas.asc');
+      state.kelas = kelas || [];
+      const sel = document.getElementById('aKelas');
+      sel.innerHTML = state.kelas.map(k => `<option value="${k.id}">${k.kode_kelas}</option>`).join('');
+      const dk = state.kelas.find(k => k.kode_kelas === '12-DKV');
+      if (dk) sel.value = dk.id;
+    }
+
+    loadKelas().catch(console.error);
+  </script>
+</body>
+</html>
