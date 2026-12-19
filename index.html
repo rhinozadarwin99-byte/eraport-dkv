@@ -116,7 +116,7 @@
       width: 100%; max-width: 520px; padding: 18px;
     }
 
-    /* Layout Rapor Meniru Excel SMK Endang Darma Ayu */
+    /* Template 1: Excel Ringkas (Sesuai Screenshot) */
     .rapor-sheet {
       background: #ffffff;
       color: #000000;
@@ -148,18 +148,18 @@
     .rapor-table { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 7px; }
     .rapor-table th, .rapor-table td {
       border: 1px solid #000;
-      padding: 3.5px 5px;
+      padding: 4px 6px;
       color: #000;
       background: #fff;
       white-space: normal;
       vertical-align: top;
     }
-    .rapor-table th { text-align: center; font-weight: 700; vertical-align: middle; }
-    .rapor-table tr.group-row td { font-weight: 700; background: #f3f4f6; }
+    .rapor-table th { text-align: center; font-weight: 700; vertical-align: middle; background: #f3f4f6; }
+    .rapor-table tr.group-row td { font-weight: 700; background: #f8fafc; }
     .pred-d { color: #dc2626 !important; font-weight: 700; }
     .rapor-box {
       border: 1px solid #000;
-      min-height: 48px;
+      min-height: 46px;
       padding: 6px 8px;
       margin-bottom: 7px;
       white-space: pre-line;
@@ -192,6 +192,16 @@
       font-size: 9px;
       color: #334155;
     }
+
+    /* Template 2: Ringkas 1 Lembar (Leger) */
+    .leger-kop {
+      text-align: center;
+      border-bottom: 2px solid #000;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .leger-kop h3 { margin: 0; font-size: 14px; }
+    .leger-kop p { margin: 2px 0; font-size: 10.5px; }
 
     @media print {
       @page { size: A4 portrait; margin: 9mm 10mm; }
@@ -332,6 +342,13 @@
       <div class="no-print" style="margin-bottom:14px;">
         <div class="grid">
           <div>
+            <label>Template Layout Rapor</label>
+            <select id="raporTemplate" onchange="renderRaporSiswa()">
+              <option value="excel">Excel Ringkas (Default - Sesuai Screenshot)</option>
+              <option value="leger">Ringkas 1 Lembar (Leger P &amp; K)</option>
+            </select>
+          </div>
+          <div>
             <label>Pilih Siswa</label>
             <select id="raporSiswa" onchange="renderRaporSiswa()"></select>
           </div>
@@ -379,161 +396,186 @@
       </div>
 
       <div id="raporSheet" class="rapor-sheet">
-        <div class="rapor-title">LAPORAN PENCAPAIAN KOMPETENSI PESERTA DIDIK</div>
+        <!-- TEMPLATE 1: EXCEL RINGKAS (SESUAI SCREENSHOT) -->
+        <div id="tplExcel">
+          <div class="rapor-title">LAPORAN PENCAPAIAN KOMPETENSI PESERTA DIDIK</div>
 
-        <div class="rapor-identitas">
-          <table>
-            <tr><td style="width:105px;">Nama Sekolah</td><td>: <strong>SMK ENDANG DARMA AYU</strong></td></tr>
-            <tr><td>Alamat</td><td>: Jl. Gatot Subroto No. 5 Karanganyar Indramayu</td></tr>
-            <tr><td>Nama</td><td>: <strong id="rNama">-</strong></td></tr>
-            <tr><td>Nomor Induk</td><td>: <strong id="rNis">-</strong></td></tr>
+          <div class="rapor-identitas">
+            <table>
+              <tr><td style="width:105px;">Nama Sekolah</td><td>: <strong>SMK ENDANG DARMA AYU</strong></td></tr>
+              <tr><td>Alamat</td><td>: Jl. Gatot Subroto No. 5 Karanganyar Indramayu</td></tr>
+              <tr><td>Nama</td><td>: <strong id="rNama">-</strong></td></tr>
+              <tr><td>Nomor Induk</td><td>: <strong id="rNis">-</strong></td></tr>
+            </table>
+            <table>
+              <tr><td style="width:100px;">Kelas</td><td>: <strong id="rKelas">XII-DKV</strong></td></tr>
+              <tr><td>Semester</td><td>: <strong id="rSemester">1 (Satu)</strong></td></tr>
+              <tr><td>Tahun Pelajaran</td><td>: <strong id="rTahun">2026-2027</strong></td></tr>
+            </table>
+          </div>
+
+          <div class="sec-title">A. SIKAP</div>
+          <div class="sub-title">1. Sikap Spiritual</div>
+          <table class="rapor-table">
+            <thead>
+              <tr><th style="width:95px;">Predikat</th><th>Deskripsi</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align:center;" id="rSpPred">Baik</td>
+                <td id="rSpDesc">-</td>
+              </tr>
+            </tbody>
           </table>
-          <table>
-            <tr><td style="width:100px;">Kelas</td><td>: <strong id="rKelas">XII-DKV</strong></td></tr>
-            <tr><td>Semester</td><td>: <strong id="rSemester">1 (Satu)</strong></td></tr>
-            <tr><td>Tahun Pelajaran</td><td>: <strong id="rTahun">2026-2027</strong></td></tr>
+
+          <div class="sub-title">2. Sikap Sosial</div>
+          <table class="rapor-table">
+            <thead>
+              <tr><th style="width:95px;">Predikat</th><th>Deskripsi</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align:center;" id="rSoPred">Baik</td>
+                <td id="rSoDesc">-</td>
+              </tr>
+            </tbody>
           </table>
-        </div>
 
-        <div class="sec-title">A. SIKAP</div>
-        <div class="sub-title">1. Sikap Spiritual</div>
-        <table class="rapor-table">
-          <thead>
-            <tr><th style="width:95px;">Predikat</th><th>Deskripsi</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td style="text-align:center;" id="rSpPred">Baik</td>
-              <td id="rSpDesc">-</td>
-            </tr>
-          </tbody>
-        </table>
+          <div id="secBWrap">
+            <div class="sec-title">B. PENGETAHUAN DAN KETERAMPILAN</div>
+            <div style="font-weight:700;margin-bottom:4px;">KKM Satuan Pendidikan : <span id="rKkm">80</span></div>
+            <table class="rapor-table">
+              <thead>
+                <tr>
+                  <th style="width:42px;">NO</th>
+                  <th style="width:210px;">MUATAN PELAJARAN</th>
+                  <th style="width:72px;">NILAI</th>
+                  <th>CAPAIAN KOMPETENSI</th>
+                </tr>
+              </thead>
+              <tbody id="rMapelBodyExcel"></tbody>
+            </table>
+          </div>
 
-        <div class="sub-title">2. Sikap Sosial</div>
-        <table class="rapor-table">
-          <thead>
-            <tr><th style="width:95px;">Predikat</th><th>Deskripsi</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td style="text-align:center;" id="rSoPred">Baik</td>
-              <td id="rSoDesc">-</td>
-            </tr>
-          </tbody>
-        </table>
+          <table class="rapor-table" style="margin-top:8px;">
+            <thead>
+              <tr>
+                <th rowspan="2" style="width:70px;">KKM</th>
+                <th colspan="4">Predikat</th>
+              </tr>
+              <tr>
+                <th>Kurang (D)</th>
+                <th>Cukup (C)</th>
+                <th>Baik (B)</th>
+                <th>Sangat Baik (A)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align:center;font-weight:700;" id="rKkmLeg">80</td>
+                <td style="text-align:center;">&lt; 80</td>
+                <td style="text-align:center;">80 - 86</td>
+                <td style="text-align:center;">87 - 93</td>
+                <td style="text-align:center;">94 - 100</td>
+              </tr>
+            </tbody>
+          </table>
 
-        <div id="secBWrap">
-          <div class="sec-title">B. PENGETAHUAN DAN KETERAMPILAN</div>
-          <div style="font-weight:700;margin-bottom:4px;">KKM Satuan Pendidikan : <span id="rKkm">80</span></div>
+          <div class="sec-title">C. PRAKTEK KERJA LAPANGAN</div>
           <table class="rapor-table">
             <thead>
               <tr>
-                <th rowspan="2" style="width:34px;">No</th>
-                <th rowspan="2" style="width:135px;">Muatan Pelajaran</th>
-                <th colspan="3">Pengetahuan</th>
-                <th colspan="3">Keterampilan</th>
-              </tr>
-              <tr>
-                <th style="width:40px;">Nilai</th>
-                <th style="width:40px;">Pred</th>
-                <th>Deskripsi</th>
-                <th style="width:40px;">Nilai</th>
-                <th style="width:40px;">Pred</th>
-                <th>Deskripsi</th>
+                <th style="width:34px;">No.</th>
+                <th>Mitra DU/DI</th>
+                <th>Lokasi</th>
+                <th style="width:90px;">Lamanya (bulan)</th>
+                <th style="width:65px;">Nilai</th>
               </tr>
             </thead>
-            <tbody id="rMapelBody"></tbody>
+            <tbody>
+              <tr><td style="text-align:center;">1</td><td>-</td><td>-</td><td style="text-align:center;">-</td><td style="text-align:center;">-</td></tr>
+            </tbody>
           </table>
+
+          <div class="sec-title">D. EKSTRAKURIKULER</div>
+          <table class="rapor-table">
+            <thead>
+              <tr>
+                <th style="width:34px;">No.</th>
+                <th>Kegiatan Ekstrakurikuler</th>
+                <th style="width:60px;">Nilai</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="text-align:center;">1</td><td>Pramuka</td><td style="text-align:center;">B</td><td>Baik</td></tr>
+            </tbody>
+          </table>
+
+          <div class="sec-title">E. PRESTASI</div>
+          <table class="rapor-table">
+            <thead>
+              <tr>
+                <th style="width:34px;">No.</th>
+                <th>Jenis Prestasi</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="text-align:center;">1.</td><td>-</td><td>-</td></tr>
+            </tbody>
+          </table>
+
+          <div class="sec-title">F. KETIDAKHADIRAN</div>
+          <table class="rapor-table" style="max-width:320px;">
+            <tbody>
+              <tr><td>Sakit</td><td style="text-align:right;width:85px;"><span id="rSakit">0</span> hari</td></tr>
+              <tr><td>Izin</td><td style="text-align:right;"><span id="rIzin">0</span> hari</td></tr>
+              <tr><td>Tanpa Keterangan</td><td style="text-align:right;"><span id="rAlpha">0</span> hari</td></tr>
+            </tbody>
+          </table>
+
+          <div class="sec-title">G. CATATAN WALI KELAS</div>
+          <div class="rapor-box" id="rCatatan">-</div>
+
+          <div class="sec-title">H. TANGGAPAN ORANG TUA</div>
+          <div class="rapor-box"></div>
+
+          <div id="rKeputusanWrap" class="rapor-keputusan-box">
+            <strong>Keputusan / Keterangan:</strong> <span id="rKeputusan">-</span>
+          </div>
         </div>
 
-        <table class="rapor-table" style="margin-top:8px;">
-          <thead>
-            <tr>
-              <th rowspan="2" style="width:70px;">KKM</th>
-              <th colspan="4">Predikat</th>
-            </tr>
-            <tr>
-              <th>Kurang (D)</th>
-              <th>Cukup (C)</th>
-              <th>Baik (B)</th>
-              <th>Sangat Baik (A)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td style="text-align:center;font-weight:700;" id="rKkmLeg">80</td>
-              <td style="text-align:center;">&lt; 80</td>
-              <td style="text-align:center;">80 - 86</td>
-              <td style="text-align:center;">87 - 93</td>
-              <td style="text-align:center;">94 - 100</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="sec-title">C. PRAKTEK KERJA LAPANGAN</div>
-        <table class="rapor-table">
-          <thead>
-            <tr>
-              <th style="width:34px;">No.</th>
-              <th>Mitra DU/DI</th>
-              <th>Lokasi</th>
-              <th style="width:90px;">Lamanya (bulan)</th>
-              <th style="width:65px;">Nilai</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td style="text-align:center;">1</td><td>-</td><td>-</td><td style="text-align:center;">-</td><td style="text-align:center;">-</td></tr>
-          </tbody>
-        </table>
-
-        <div class="sec-title">D. EKSTRAKURIKULER</div>
-        <table class="rapor-table">
-          <thead>
-            <tr>
-              <th style="width:34px;">No.</th>
-              <th>Kegiatan Ekstrakurikuler</th>
-              <th style="width:60px;">Nilai</th>
-              <th>Keterangan</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td style="text-align:center;">1</td><td>Pramuka</td><td style="text-align:center;">B</td><td>Baik</td></tr>
-          </tbody>
-        </table>
-
-        <div class="sec-title">E. PRESTASI</div>
-        <table class="rapor-table">
-          <thead>
-            <tr>
-              <th style="width:34px;">No.</th>
-              <th>Jenis Prestasi</th>
-              <th>Keterangan</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td style="text-align:center;">1.</td><td>-</td><td>-</td></tr>
-          </tbody>
-        </table>
-
-        <div class="sec-title">F. KETIDAKHADIRAN</div>
-        <table class="rapor-table" style="max-width:320px;">
-          <tbody>
-            <tr><td>Sakit</td><td style="text-align:right;width:85px;"><span id="rSakit">0</span> hari</td></tr>
-            <tr><td>Izin</td><td style="text-align:right;"><span id="rIzin">0</span> hari</td></tr>
-            <tr><td>Tanpa Keterangan</td><td style="text-align:right;"><span id="rAlpha">0</span> hari</td></tr>
-          </tbody>
-        </table>
-
-        <div class="sec-title">G. CATATAN WALI KELAS</div>
-        <div class="rapor-box" id="rCatatan">-</div>
-
-        <div class="sec-title">H. TANGGAPAN ORANG TUA</div>
-        <div class="rapor-box"></div>
-
-        <div id="rKeputusanWrap" class="rapor-keputusan-box">
-          <strong>Keputusan / Keterangan:</strong> <span id="rKeputusan">-</span>
+        <!-- TEMPLATE 2: RINGKAS 1 LEMBAR (LEGER) -->
+        <div id="tplLeger" class="hidden">
+          <div class="leger-kop">
+            <h3>SMK ENDANG DARMA AYU</h3>
+            <p>Ringkasan Nilai Leger Peserta Didik — <span id="lPeriode">-</span></p>
+          </div>
+          <div style="margin-bottom:8px;font-size:11px;">
+            <strong>Nama:</strong> <span id="lNama">-</span> &nbsp;|&nbsp;
+            <strong>NIS:</strong> <span id="lNis">-</span> &nbsp;|&nbsp;
+            <strong>Kelas:</strong> <span id="lKelas">-</span> &nbsp;|&nbsp;
+            <strong>S/I/A:</strong> <span id="lAbs">0/0/0</span>
+          </div>
+          <table class="rapor-table">
+            <thead>
+              <tr>
+                <th style="width:36px;">No</th>
+                <th>Mata Pelajaran</th>
+                <th style="width:52px;">KKM</th>
+                <th style="width:62px;">Nilai P</th>
+                <th style="width:46px;">Pred P</th>
+                <th style="width:62px;">Nilai K</th>
+                <th style="width:46px;">Pred K</th>
+              </tr>
+            </thead>
+            <tbody id="rMapelBodyLeger"></tbody>
+          </table>
+          <div class="rapor-box" id="lCatatan">-</div>
         </div>
 
+        <!-- TANDA TANGAN BERSAMA -->
         <div id="rTtdGrid" class="rapor-ttd">
           <div id="rTtdKepsek" class="hidden">
             <div>Mengetahui,<br>Kepala Sekolah</div>
@@ -873,19 +915,24 @@
 
     function predCls(p) { return String(p || '').trim().toUpperCase() === 'D' ? 'pred-d' : ''; }
 
-    function buildDesc(r, aspect) {
-      const direct = aspect === 'P'
-        ? (r.deskripsi_pengetahuan || r.deskripsi_cp || r.redaksi_cp || '')
-        : (r.deskripsi_keterampilan || r.deskripsi_cp || '');
+    function calcNilaiUtama(r) {
+      const p = r.nilai_pengetahuan === null || r.nilai_pengetahuan === undefined || r.nilai_pengetahuan === '' ? null : Number(r.nilai_pengetahuan);
+      const k = r.nilai_keterampilan === null || r.nilai_keterampilan === undefined || r.nilai_keterampilan === '' ? null : Number(r.nilai_keterampilan);
+      const valid = [p, k].filter(v => v !== null && !Number.isNaN(v) && v > 0);
+      if (!valid.length) return { text: '-', num: null };
+      const avg = valid.reduce((a, b) => a + b, 0) / valid.length;
+      return { text: fmtNilai(avg), num: avg };
+    }
+
+    function buildCapaianKompetensi(r) {
+      const direct = r.deskripsi_pengetahuan || r.deskripsi_keterampilan || r.deskripsi_cp || r.redaksi_cp || '';
       if (direct) return direct;
-      const raw = aspect === 'P' ? r.nilai_pengetahuan : r.nilai_keterampilan;
-      if (raw === null || raw === undefined || raw === '') return '';
-      const val = Number(raw);
-      if (Number.isNaN(val) || val === 0) return '';
+      const { num } = calcNilaiUtama(r);
+      if (num === null) return '';
       const kkm = Number(r.kkm ?? 80);
-      const pred = aspect === 'P' ? r.predikat_pengetahuan : r.predikat_keterampilan;
-      return val >= kkm
-        ? `Peserta didik tuntas mencapai kompetensi (${val.toFixed(2)}, predikat ${pred || '-'}).`
+      const pred = r.predikat_pengetahuan || r.predikat_keterampilan || (num >= 94 ? 'A' : num >= 87 ? 'B' : num >= 80 ? 'C' : 'D');
+      return num >= kkm
+        ? `Peserta didik tuntas mencapai kompetensi (predikat ${pred}).`
         : `Peserta didik perlu bimbingan/remedial di bawah KKM ${kkm}.`;
     }
 
@@ -906,6 +953,10 @@
     }
 
     function renderRaporSiswa() {
+      const tpl = document.getElementById('raporTemplate').value;
+      document.getElementById('tplExcel').classList.toggle('hidden', tpl !== 'excel');
+      document.getElementById('tplLeger').classList.toggle('hidden', tpl !== 'leger');
+
       const nis = document.getElementById('raporSiswa').value;
       const rows = state.raporRows.filter(r => String(r.nis) === String(nis));
       const first = rows[0] || {};
@@ -924,59 +975,4 @@
 
       document.getElementById('rSpPred').textContent = first.sikap_spiritual_predikat || 'Baik';
       document.getElementById('rSpDesc').textContent = first.sikap_spiritual_deskripsi || '-';
-      document.getElementById('rSoPred').textContent = first.sikap_sosial_predikat || 'Baik';
-      document.getElementById('rSoDesc').textContent = first.sikap_sosial_deskripsi || '-';
-
-      const body = document.getElementById('rMapelBody');
-      if (!rows.length) {
-        body.innerHTML = `<tr><td colspan="8" style="text-align:center;">Belum ada data leger.</td></tr>`;
-      } else {
-        let html = '<tr class="group-row"><td colspan="8">Muatan Pelajaran</td></tr>';
-        html += rows.map((r, i) => `<tr>
-          <td style="text-align:center;">${i + 1}</td>
-          <td>${r.nama_mapel || r.kode_mapel}</td>
-          <td style="text-align:center;">${fmtNilai(r.nilai_pengetahuan)}</td>
-          <td style="text-align:center;" class="${predCls(r.predikat_pengetahuan)}">${r.predikat_pengetahuan || '-'}</td>
-          <td>${buildDesc(r, 'P')}</td>
-          <td style="text-align:center;">${fmtNilai(r.nilai_keterampilan)}</td>
-          <td style="text-align:center;" class="${predCls(r.predikat_keterampilan)}">${r.predikat_keterampilan || '-'}</td>
-          <td>${buildDesc(r, 'K')}</td>
-        </tr>`).join('');
-        body.innerHTML = html;
-      }
-
-      document.getElementById('rSakit').textContent = first.sakit ?? 0;
-      document.getElementById('rIzin').textContent = first.izin ?? 0;
-      document.getElementById('rAlpha').textContent = first.alpha ?? 0;
-      document.getElementById('rCatatan').textContent = first.catatan_wali_kelas || '-';
-
-      const showKep = document.getElementById('chkTampilKeputusan').checked;
-      document.getElementById('rKeputusanWrap').classList.toggle('hidden', !showKep);
-
-      const mode = document.getElementById('raporKeputusanStatus').value;
-      const isKelas12 = /^12|XII/i.test(kelasKode);
-      let kepText = first.keputusan_wali_kelas || (isKelas12 ? 'Menunggu penetapan kelulusan (Kelas XII)' : 'Menunggu penetapan kenaikan kelas');
-      if (mode === 'LULUS') kepText = 'LULUS dari satuan pendidikan (SMK Endang Darma Ayu).';
-      if (mode === 'TIDAK_LULUS') kepText = 'TIDAK LULUS / ditunda kelulusannya.';
-      if (mode === 'NAIK') kepText = 'NAIK ke kelas berikutnya.';
-      if (mode === 'TIDAK_NAIK') kepText = 'TIDAK NAIK / mengulang di kelas yang sama.';
-      document.getElementById('rKeputusan').textContent = kepText;
-
-      const showKepsek = document.getElementById('chkTampilKepsek').checked;
-      document.getElementById('rTtdKepsek').classList.toggle('hidden', !showKepsek);
-      document.getElementById('rTtdGrid').classList.toggle('three-cols', showKepsek);
-
-      document.getElementById('secBWrap').classList.toggle('page-break', document.getElementById('chkPageBreakB').checked);
-      document.getElementById('rTanggal').textContent = document.getElementById('raporTanggal').value || '-';
-      document.getElementById('rWalasNama').textContent = document.getElementById('raporWalas').value || '-';
-      document.getElementById('rKepsekNama').textContent = document.getElementById('raporKepsek').value || '-';
-      document.getElementById('rFooterMeta').textContent = `${nis || ''} | Kelas: ${kelasKode} | Semester: ${smt}`;
-    }
-
-    initApp().catch(err => {
-      console.error(err);
-      setMsg('msgNilai', `Gagal memuat data: ${err.message}`, true);
-    });
-  </script>
-</body>
-</html>
+      document.getElementById('rSoPred').textContent = first.sikap_sosial
