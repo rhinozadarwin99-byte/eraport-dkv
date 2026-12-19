@@ -279,7 +279,10 @@
 
     <!-- 5. PENUGASAN MAPEL -->
     <section class="card hidden" id="secPenugasan">
-      <h3 style="margin-top:0;">Assign Penugasan Mapel (Guru Pengampu per Kelas &amp; Periode)</h3>
+      <h3 id="penugasanFormTitle" style="margin-top:0;">Assign / Edit Penugasan Mapel (Guru Pengampu per Kelas &amp; Periode)</h3>
+      <div id="penugasanEditBanner" class="edit-banner hidden">
+        Mode Edit Penugasan: <strong id="penugasanEditLabel">-</strong>. Klik Simpan untuk meng-update Guru Pengampu (tidak dobel).
+      </div>
       <div class="grid">
         <div><label>Periode</label><select id="pPeriode"></select></div>
         <div><label>Kelas</label><select id="pKelas"></select></div>
@@ -287,9 +290,13 @@
         <div><label>Guru Pengampu</label><select id="pGuru"></select></div>
       </div>
       <div class="toolbar" style="margin-top:10px;">
-        <button onclick="savePenugasanManual()">Simpan Penugasan Mapel</button>
+        <button id="btnSavePenugasan" onclick="savePenugasanManual()">Simpan Penugasan Mapel</button>
+        <button id="btnCancelEditPenugasan" class="secondary hidden" onclick="cancelEditPenugasan()">Batal Edit</button>
       </div>
       <div id="msgPenugasan" class="msg"></div>
+      <div class="toolbar">
+        <input id="cariPenugasan" placeholder="Cari Periode / Kelas / Mapel / Guru..." oninput="renderTables()" style="max-width:320px;" />
+      </div>
       <div class="table-wrap"><table id="tblPenugasan"></table></div>
     </section>
 
@@ -343,6 +350,7 @@
       anggota: [],
       penugasan: [],
       editingPesertaId: null,
+      editingPenugasanId: null,
       parsed: { guru: [], mapel: [], kelas: [], peserta: [], anggota: [] }
     };
 
@@ -400,6 +408,7 @@
       });
       if (kind === 'rekap') renderRekap();
       if (kind === 'peserta') renderPesertaList();
+      if (kind === 'penugasan') renderTables();
     }
 
     function toTingkatNum(val) {
@@ -411,6 +420,10 @@
       return Number.isFinite(n) && n > 0 ? n : 12;
     }
 
+    function getActivePeriodeId() {
+      return state.periode[0]?.id ? Number(state.periode[0].id) : null;
+    }
+
     async function refreshAll() {
       if (!state.key) { openApiModal(); return; }
       const [periode, guru, mapel, kelas, peserta, anggota, penugasan] = await Promise.all([
@@ -419,7 +432,7 @@
         sbFetch('master_mapel?order=urutan_tampil.asc,kode_mapel.asc').catch(() => []),
         sbFetch('master_kelas?order=kode_kelas.asc').catch(() => []),
         sbFetch('master_peserta?order=nis.asc').catch(() => []),
-        sbFetch('anggota_kelas?select=kelas_id,peserta_id').catch(() => []),
+        sbFetch('anggota_kelas?select=kelas_id,peserta_id,periode_id').catch(() => []),
         sbFetch('penugasan_mapel?order=id.desc').catch(() => [])
       ]);
       state.periode = periode || [];
@@ -618,10 +631,13 @@
       const nisn = document.getElementById('sNisn').value.trim();
       const nama = document.getElementById('sNama').value.trim();
       const kelasId = document.getElementById('sKelas').value ? Number(document.getElementById('sKelas').value) : null;
+      const periodeId = getActivePeriodeId();
       if (!nis || !nama) return setMsg('peserta', 'NIS dan Nama Lengkap wajib diisi.', true);
 
       try {
+        const wasEdit = Boolean(state.editingPesertaId);
         let pesertaId = state.editingPesertaId;
+
         if (pesertaId) {
           await sbFetch(`master_peserta?id=eq.${pesertaId}`, {
             method: 'PATCH',
@@ -640,18 +656,46 @@
 
         if (pesertaId && kelasId) {
           await sbFetch(`anggota_kelas?peserta_id=eq.${pesertaId}`, { method: 'DELETE' }).catch(() => {});
+          const angPayload = { kelas_id: kelasId, peserta_id: pesertaId };
+          if (periodeId) angPayload.periode_id = periodeId;
           await sbFetch('anggota_kelas?on_conflict=kelas_id,peserta_id', {
             method: 'POST',
             headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-            body: JSON.stringify([{ kelas_id: kelasId, peserta_id: pesertaId }])
+            body: JSON.stringify([angPayload])
           });
         }
 
-        const wasEdit = Boolean(state.editingPesertaId);
         cancelEditPeserta();
         setMsg('peserta', wasEdit ? `Data peserta ${nis} - ${nama} berhasil di-update.` : `Peserta ${nis} - ${nama} tersimpan (tanpa dobel).`);
         await refreshAll();
       } catch (e) { setMsg('peserta', e.message, true); }
+    }
+
+    function startEditPenugasan(id) {
+      const p = state.penugasan.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      state.editingPenugasanId = p.id;
+      document.getElementById('pPeriode').value = String(p.periode_id);
+      document.getElementById('pKelas').value = String(p.kelas_id);
+      document.getElementById('pMapel').value = String(p.mapel_id);
+      document.getElementById('pGuru').value = p.guru_id ? String(p.guru_id) : '';
+
+      const k = state.kelas.find(x => Number(x.id) === Number(p.kelas_id));
+      const m = state.mapel.find(x => Number(x.id) === Number(p.mapel_id));
+      document.getElementById('penugasanFormTitle').textContent = 'Edit Guru Pengampu Penugasan Mapel';
+      document.getElementById('penugasanEditBanner').classList.remove('hidden');
+      document.getElementById('penugasanEditLabel').textContent = `${k?.kode_kelas || p.kelas_id} — ${m?.kode_mapel || p.mapel_id}`;
+      document.getElementById('btnSavePenugasan').textContent = 'Update Penugasan Mapel';
+      document.getElementById('btnCancelEditPenugasan').classList.remove('hidden');
+      document.getElementById('pGuru').focus();
+    }
+
+    function cancelEditPenugasan() {
+      state.editingPenugasanId = null;
+      document.getElementById('penugasanFormTitle').textContent = 'Assign / Edit Penugasan Mapel (Guru Pengampu per Kelas & Periode)';
+      document.getElementById('penugasanEditBanner').classList.add('hidden');
+      document.getElementById('btnSavePenugasan').textContent = 'Simpan Penugasan Mapel';
+      document.getElementById('btnCancelEditPenugasan').classList.add('hidden');
     }
 
     async function savePenugasanManual() {
@@ -659,13 +703,25 @@
       const kelasId = Number(document.getElementById('pKelas').value);
       const mapelId = Number(document.getElementById('pMapel').value);
       const guruId = document.getElementById('pGuru').value ? Number(document.getElementById('pGuru').value) : null;
+      if (!periodeId || !kelasId || !mapelId) return setMsg('penugasan', 'Periode, Kelas, dan Mapel wajib dipilih.', true);
+
       try {
-        await sbFetch('penugasan_mapel', {
-          method: 'POST',
-          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-          body: JSON.stringify([{ periode_id: periodeId, kelas_id: kelasId, mapel_id: mapelId, guru_id: guruId }])
-        });
-        setMsg('penugasan', 'Penugasan mapel tersimpan.');
+        const wasEdit = Boolean(state.editingPenugasanId);
+        if (state.editingPenugasanId) {
+          await sbFetch(`penugasan_mapel?id=eq.${state.editingPenugasanId}`, {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: JSON.stringify({ periode_id: periodeId, kelas_id: kelasId, mapel_id: mapelId, guru_id: guruId })
+          });
+        } else {
+          await sbFetch('penugasan_mapel?on_conflict=periode_id,kelas_id,mapel_id', {
+            method: 'POST',
+            headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify([{ periode_id: periodeId, kelas_id: kelasId, mapel_id: mapelId, guru_id: guruId }])
+          });
+        }
+        cancelEditPenugasan();
+        setMsg('penugasan', wasEdit ? 'Guru pengampu berhasil di-update.' : 'Penugasan mapel tersimpan / di-update (tanpa dobel).');
         await refreshAll();
       } catch (e) { setMsg('penugasan', e.message, true); }
     }
@@ -673,6 +729,7 @@
     async function importCsv(kind) {
       const rows = state.parsed[kind] || [];
       if (!rows.length) return setMsg(kind === 'anggota' ? 'anggota' : kind, 'Pilih CSV dulu.', true);
+      const periodeId = getActivePeriodeId();
       try {
         if (kind === 'guru') {
           const payload = rows.map(r => ({
@@ -712,7 +769,11 @@
           const kelasByKode = Object.fromEntries(state.kelas.map(k => [String(k.kode_kelas).toUpperCase(), k.id]));
           const freshPeserta = await sbFetch('master_peserta?select=id,nis');
           const idByNis = Object.fromEntries((freshPeserta || []).map(p => [String(p.nis), p.id]));
-          const ang = rows.map(r => ({ kelas_id: kelasByKode[String(r.kode_kelas || '').toUpperCase()], peserta_id: idByNis[String(r.nis || '')] })).filter(x => x.kelas_id && x.peserta_id);
+          const ang = rows.map(r => {
+            const item = { kelas_id: kelasByKode[String(r.kode_kelas || '').toUpperCase()], peserta_id: idByNis[String(r.nis || '')] };
+            if (periodeId) item.periode_id = periodeId;
+            return item;
+          }).filter(x => x.kelas_id && x.peserta_id);
           if (ang.length) {
             await sbFetch('anggota_kelas?on_conflict=kelas_id,peserta_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(ang) });
           }
@@ -720,7 +781,11 @@
         } else if (kind === 'anggota') {
           const kelasByKode = Object.fromEntries(state.kelas.map(k => [String(k.kode_kelas).toUpperCase(), k.id]));
           const idByNis = Object.fromEntries(state.peserta.map(p => [String(p.nis), p.id]));
-          const ang = rows.map(r => ({ kelas_id: kelasByKode[String(r.kode_kelas || '').toUpperCase()], peserta_id: idByNis[String(r.nis || '')] })).filter(x => x.kelas_id && x.peserta_id);
+          const ang = rows.map(r => {
+            const item = { kelas_id: kelasByKode[String(r.kode_kelas || '').toUpperCase()], peserta_id: idByNis[String(r.nis || '')] };
+            if (periodeId) item.periode_id = periodeId;
+            return item;
+          }).filter(x => x.kelas_id && x.peserta_id);
           await sbFetch('anggota_kelas?on_conflict=kelas_id,peserta_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(ang) });
           setMsg('anggota', `Import ${ang.length} anggota kelas selesai.`);
         }
@@ -765,12 +830,23 @@
         `<thead><tr><th>Kode Kelas</th><th>Jurusan</th><th>Tingkat</th><th>Wali Kelas</th></tr></thead><tbody>` +
         state.kelas.map(k => `<tr><td>${k.kode_kelas}</td><td>${k.jurusan || '-'}</td><td>${k.tingkat ?? '-'}</td><td>${guruMap[k.wali_kelas_id] || '-'}</td></tr>`).join('') + '</tbody>';
 
+      const qP = (document.getElementById('cariPenugasan')?.value || '').trim().toLowerCase();
       const periodeMap = Object.fromEntries(state.periode.map(p => [p.id, `${p.tahun_pelajaran} Smt ${p.semester}`]));
       const kelasMap = Object.fromEntries(state.kelas.map(k => [k.id, k.kode_kelas]));
       const mapelMap = Object.fromEntries(state.mapel.map(m => [m.id, `${m.kode_mapel} - ${m.nama_mapel}`]));
+      const penugasanFiltered = state.penugasan.filter(p => {
+        const label = `${periodeMap[p.periode_id] || ''} ${kelasMap[p.kelas_id] || ''} ${mapelMap[p.mapel_id] || ''} ${guruMap[p.guru_id] || ''}`.toLowerCase();
+        return !qP || label.includes(qP);
+      });
       document.getElementById('tblPenugasan').innerHTML =
-        `<thead><tr><th>Periode</th><th>Kelas</th><th>Mapel</th><th>Guru Pengampu</th></tr></thead><tbody>` +
-        state.penugasan.map(p => `<tr><td>${periodeMap[p.periode_id] || p.periode_id}</td><td>${kelasMap[p.kelas_id] || p.kelas_id}</td><td>${mapelMap[p.mapel_id] || p.mapel_id}</td><td>${guruMap[p.guru_id] || '-'}</td></tr>`).join('') + '</tbody>';
+        `<thead><tr><th>Periode</th><th>Kelas</th><th>Mapel</th><th>Guru Pengampu</th><th>Aksi</th></tr></thead><tbody>` +
+        (penugasanFiltered.length ? penugasanFiltered.map(p => `<tr>
+          <td>${periodeMap[p.periode_id] || p.periode_id}</td>
+          <td>${kelasMap[p.kelas_id] || p.kelas_id}</td>
+          <td>${mapelMap[p.mapel_id] || p.mapel_id}</td>
+          <td>${guruMap[p.guru_id] || '-'}</td>
+          <td><button class="warn sm" onclick="startEditPenugasan(${p.id})">Edit</button></td>
+        </tr>`).join('') : `<tr><td colspan="5" style="text-align:center;">Tidak ada data penugasan.</td></tr>`) + '</tbody>';
     }
 
     function renderRekap() {
